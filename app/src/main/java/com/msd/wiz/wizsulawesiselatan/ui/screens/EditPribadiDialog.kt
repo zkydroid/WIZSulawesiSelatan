@@ -158,7 +158,7 @@ fun EditPribadiDialog(
                         label = { Text("Gerai Penugasan *", fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.HomeWork, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isGeraiDropdownExpanded) },
-                        modifier = Modifier.menuAnchor().fillMaxWidth(),
+                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     )
                     ExposedDropdownMenu(

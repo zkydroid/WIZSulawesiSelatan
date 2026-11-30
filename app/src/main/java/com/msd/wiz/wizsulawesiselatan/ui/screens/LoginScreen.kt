@@ -485,7 +485,7 @@ fun LoginScreen(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Aplikasi Manajemen Amil v2.4.0 (Build Stable)",
+                    text = "Aplikasi Manajemen Amil v1.0.0 (Dev)",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = WizOrangeAccent,

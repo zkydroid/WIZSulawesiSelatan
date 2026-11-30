@@ -1,7 +1,7 @@
 # 🕌 WIZ Sulawesi Selatan - Aplikasi Sistem Manajemen Amil Zakat
 
 ![Android](https://img.shields.io/badge/Android-36-006E54?style=for-the-badge&logo=android&logoColor=white)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.0-F28B15?style=for-the-badge&logo=kotlin&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4-F28B15?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-006E54?style=for-the-badge&logo=jetpackcompose&logoColor=white)
 ![LAZNAS WIZ](https://img.shields.io/badge/LAZNAS-Wahdah%20Inspirasi%20Zakat-F28B15?style=for-the-badge)
 
@@ -66,20 +66,21 @@ Sistem membagi hak akses pengguna ke dalam 3 level utama untuk menjaga keamanan 
 ---
 
 ## 🛠️ Teknologi & Stack Pembangunan
-- **Language**: Kotlin 2.0
+- **Language**: Kotlin 2.4
 - **UI Framework**: Jetpack Compose (Material 3 / Material You)
 - **Architecture**: MVVM (Model-View-ViewModel) + Repository Pattern
 - **State Management**: Kotlin StateFlow & SharedFlow
 - **Asynchronous**: Kotlin Coroutines
-- **Build System**: Gradle Version Catalogs (`libs.versions.toml`)
+- **Build System**: Gradle 9.9.3 + Version Catalogs (`libs.versions.toml`)
 - **Target SDK**: Android 15 (API Level 36) / Minimum SDK: API Level 24
+- **App Version**: v1.0.0 (Dev)
 
 ---
 
 ## 🚀 Panduan Membuka & Menjalankan Project
 
 ### Prasyarat
-- **Android Studio**: Ladybug / 2024.2+ (atau versi terbaru)
+- **Android Studio**: Ladybug / 2026.2+ (atau versi terbaru)
 - **JDK**: Java Development Kit 17 atau lebih tinggi
 - **Android SDK**: API 36 (Android 15)
 

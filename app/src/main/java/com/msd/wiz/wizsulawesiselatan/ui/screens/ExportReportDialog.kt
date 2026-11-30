@@ -111,7 +111,7 @@ fun ExportReportDialog(
                         leadingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isPeriodDropdownExpanded) },
                         modifier = Modifier
-                            .menuAnchor()
+                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                             .fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     )
