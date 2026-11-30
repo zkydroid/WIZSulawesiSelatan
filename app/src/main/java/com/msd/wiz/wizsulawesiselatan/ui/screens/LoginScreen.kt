@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VpnKey
@@ -459,27 +458,6 @@ fun LoginScreen(
                             }
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // 2FA Security Button
-                    TextButton(
-                        onClick = { viewModel.open2FaDialog() }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Security,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Masuk via Autentikasi 2FA (OTP WA / Email)",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
                 }
             }
 
@@ -500,40 +478,20 @@ fun LoginScreen(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Zakat, Infak, Sedekah & Wakaf Terintegrasi © 2026",
+                    text = "SK Kemenag RI No. 512 Tahun 2019 • Perwakilan Sulawesi Selatan",
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
-//                Spacer(modifier = Modifier.height(2.dp))
-//                Text(
-//                    text = "Aplikasi Manajemen Amil Zakat v1.0.0 (Dev)",
-//                    fontSize = 10.sp,
-//                    fontWeight = FontWeight.Bold,
-//                    color = WizOrangeAccent,
-//                    textAlign = TextAlign.Center
-//                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "Aplikasi Manajemen Amil v2.4.0 (Build Stable)",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = WizOrangeAccent,
+                    textAlign = TextAlign.Center
+                )
             }
         }
-    }
-
-    val is2FaOpen by viewModel.is2FaDialogOpen.collectAsState()
-    val activeAmilProfile by viewModel.amilProfile.collectAsState()
-    val generatedOtp by viewModel.generatedOtpCode.collectAsState()
-
-    if (is2FaOpen) {
-        TwoFactorAuthDialog(
-            initialEmail = activeAmilProfile.email,
-            initialPhone = activeAmilProfile.nomorTelepon,
-            generatedOtp = generatedOtp,
-            onSendOtp = { channel, destination ->
-                viewModel.send2FaOtpCode(channel, destination)
-            },
-            onVerifyOtp = { code ->
-                viewModel.verify2FaOtpCode(code)
-            },
-            onDismiss = { viewModel.close2FaDialog() },
-            onSuccess = { onLoginSuccess() }
-        )
     }
 }

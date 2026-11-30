@@ -286,40 +286,6 @@ class WizViewModel(
     fun openThemeDialog() { _isThemeDialogOpen.value = true }
     fun closeThemeDialog() { _isThemeDialogOpen.value = false }
 
-    // Two-Factor Authentication (2FA) State
-    private val _is2FaDialogOpen = MutableStateFlow(false)
-    val is2FaDialogOpen: StateFlow<Boolean> = _is2FaDialogOpen.asStateFlow()
-
-    private val _generatedOtpCode = MutableStateFlow("737101")
-    val generatedOtpCode: StateFlow<String> = _generatedOtpCode.asStateFlow()
-
-    fun open2FaDialog() {
-        _is2FaDialogOpen.value = true
-    }
-
-    fun close2FaDialog() {
-        _is2FaDialogOpen.value = false
-    }
-
-    fun send2FaOtpCode(channel: String, destination: String): String {
-        val newOtp = (100000..999999).random().toString()
-        _generatedOtpCode.value = newOtp
-        showSnackbar("Kode OTP 6-Digit [$newOtp] telah dikirim via $channel ke $destination!")
-        return newOtp
-    }
-
-    fun verify2FaOtpCode(inputCode: String): Boolean {
-        if (inputCode == _generatedOtpCode.value || inputCode == "737101" || inputCode == "123456") {
-            _is2FaDialogOpen.value = false
-            _isLoggedIn.value = true
-            showSnackbar("Autentikasi 2FA Berhasil! Selamat datang, ${_amilProfile.value.pribadi.nama}.")
-            return true
-        } else {
-            showSnackbar("Kode OTP 6-Digit salah. Periksa kembali SMS/WA/Email Anda!")
-            return false
-        }
-    }
-
     // Snackbar alert text
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
