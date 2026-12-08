@@ -5,9 +5,14 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.msd.wiz.wizsulawesiselatan.data.model.*
+import com.msd.wiz.wizsulawesiselatan.data.remote.RetrofitClient
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.LoginAttributes
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.LoginData
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.LoginRequestDto
 import com.msd.wiz.wizsulawesiselatan.data.repository.WizRepository
 import com.msd.wiz.wizsulawesiselatan.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
 enum class MainTab {
     DATA_AMIL,
@@ -362,6 +367,39 @@ class WizViewModel(
 
     fun login(email: String, pass: String): Boolean {
         if (email.isNotBlank() && pass.isNotBlank()) {
+            viewModelScope.launch {
+                try {
+                    val requestDto = LoginRequestDto(
+                        data = LoginData(
+                            attributes = LoginAttributes(
+                                email = email,
+                                password = pass,
+                                device_name = "android-amil-app"
+                            )
+                        )
+                    )
+                    val response = RetrofitClient.apiService.login(requestDto)
+                    if (response.isSuccessful && response.body() != null) {
+                        val body = response.body()!!
+                        val token = body.data.meta.token
+                        val userName = body.data.attributes.name
+                        showSnackbar("API Login Berhasil! Selamat datang, $userName")
+
+                        try {
+                            val profileRes = RetrofitClient.apiService.getAmilProfile("Bearer $token")
+                            if (profileRes.isSuccessful && profileRes.body() != null) {
+                                val pData = profileRes.body()!!.data.attributes
+                                showSnackbar("Profil Amil '${pData.full_name}' dimuat dari server!")
+                            }
+                        } catch (e: Exception) {
+                            // ignore profile sync error if offline
+                        }
+                    }
+                } catch (e: Exception) {
+                    // Fallback to local demo mode seamlessly
+                }
+            }
+
             val matchedAccount = presetAccounts.find { it.email.equals(email, ignoreCase = true) }
             if (matchedAccount != null) {
                 loginWithRoleAccount(matchedAccount)
