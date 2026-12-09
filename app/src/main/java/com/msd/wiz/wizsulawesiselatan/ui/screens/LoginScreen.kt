@@ -87,6 +87,7 @@ fun LoginScreen(
     var isPasswordVisible by remember { mutableStateOf(false) }
     var rememberMe by remember { mutableStateOf(true) }
     var localErrorMessage by remember { mutableStateOf<String?>(null) }
+    var showBiometricPromptDialog by remember { mutableStateOf(false) }
 
     val isBiometricEnabled by viewModel.isBiometricEnabled.collectAsState()
     val isLoading by viewModel.isLoginLoading.collectAsState()
@@ -395,7 +396,7 @@ fun LoginScreen(
                             Surface(
                                 onClick = {
                                     if (!isLoading) {
-                                        viewModel.loginWithBiometric()
+                                        showBiometricPromptDialog = true
                                     }
                                 },
                                 shape = RoundedCornerShape(16.dp),
@@ -449,5 +450,17 @@ fun LoginScreen(
                 )
             }
         }
+    }
+
+    if (showBiometricPromptDialog) {
+        BiometricScanDialog(
+            onSuccess = {
+                showBiometricPromptDialog = false
+                viewModel.loginWithBiometric()
+            },
+            onDismiss = {
+                showBiometricPromptDialog = false
+            }
+        )
     }
 }
