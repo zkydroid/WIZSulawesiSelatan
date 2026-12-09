@@ -63,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -75,12 +76,16 @@ import com.msd.wiz.wizsulawesiselatan.ui.components.WizLogo
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 import com.msd.wiz.wizsulawesiselatan.ui.viewmodel.WizViewModel
+import com.msd.wiz.wizsulawesiselatan.util.BiometricPromptManager
 
 @Composable
 fun LoginScreen(
     viewModel: WizViewModel,
     onLoginSuccess: () -> Unit
 ) {
+    val context = LocalContext.current
+    val biometricPromptManager = remember { BiometricPromptManager(context) }
+
     val rememberedEmail = remember { viewModel.getRememberedEmail() }
     var email by remember { mutableStateOf(rememberedEmail) }
     var password by remember { mutableStateOf("") }
@@ -99,6 +104,21 @@ fun LoginScreen(
     LaunchedEffect(isLoggedIn) {
         if (isLoggedIn) {
             onLoginSuccess()
+        }
+    }
+
+    LaunchedEffect(showBiometricPromptDialog) {
+        if (showBiometricPromptDialog) {
+            biometricPromptManager.showBiometricPrompt(
+                onSuccess = {
+                    showBiometricPromptDialog = false
+                    viewModel.loginWithBiometric()
+                },
+                onError = { err ->
+                    showBiometricPromptDialog = false
+                    viewModel.showSnackbar(err)
+                }
+            )
         }
     }
 
@@ -450,17 +470,5 @@ fun LoginScreen(
                 )
             }
         }
-    }
-
-    if (showBiometricPromptDialog) {
-        BiometricScanDialog(
-            onSuccess = {
-                showBiometricPromptDialog = false
-                viewModel.loginWithBiometric()
-            },
-            onDismiss = {
-                showBiometricPromptDialog = false
-            }
-        )
     }
 }
