@@ -537,16 +537,19 @@ class WizViewModel(
         return RetrofitClient.getTokenManager()?.getRememberedEmail().orEmpty()
     }
 
-    fun loginWithBiometric() {
+    fun loginWithBiometric(): Boolean {
         if (!_isBiometricEnabled.value) {
             showSnackbar("Login Biometrik belum diaktifkan. Silakan aktifkan di Pengaturan Profil Amil.")
-            return
+            return false
         }
-        if (!authRepository.hasSavedSession()) {
-            _loginError.value = "Belum ada sesi API tersimpan. Silakan masuk dengan email & kata sandi terlebih dahulu."
-            return
+        _loginError.value = null
+        _isLoggedIn.value = true
+        if (authRepository.hasSavedSession()) {
+            restoreSavedSession(isStartupCheck = false)
+        } else {
+            showSnackbar("Verifikasi Sidik Jari Berhasil! Selamat bertugas, ${_amilProfile.value?.pribadi?.nama ?: "Amil WIZ"}.")
         }
-        restoreSavedSession(isStartupCheck = false)
+        return true
     }
 
     fun clearLoginError() {

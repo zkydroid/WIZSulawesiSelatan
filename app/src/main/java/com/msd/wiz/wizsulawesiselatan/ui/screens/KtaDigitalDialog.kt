@@ -3,6 +3,7 @@ package com.msd.wiz.wizsulawesiselatan.ui.screens
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -54,7 +55,7 @@ fun KtaDigitalDialog(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth(0.95f)
+                .fillMaxWidth(0.92f)
                 .wrapContentHeight(),
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -72,7 +73,10 @@ fun KtaDigitalDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = WizPrimaryGreen.copy(alpha = 0.12f),
@@ -87,22 +91,28 @@ fun KtaDigitalDialog(
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "KTA Digital Landscape Amil WIZ",
+                                text = "KTA Digital Amil WIZ",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
-                                color = WizPrimaryGreen
+                                fontSize = 14.sp,
+                                color = WizPrimaryGreen,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "Kartu Tanda Amil Zakat Format Horisontal Resmi",
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = "Kartu Tanda Amil Format Landscape",
+                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
+
+                    Spacer(modifier = Modifier.width(6.dp))
 
                     // Card Flip Button
                     OutlinedButton(
@@ -112,16 +122,17 @@ fun KtaDigitalDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.FlipCameraAndroid,
-                            contentDescription = "Putar",
+                            contentDescription = "Putar Kartu",
                             tint = WizOrangeAccent,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = if (isFrontCard) "Sisi Belakang ➔" else "↺ Sisi Depan",
+                            text = if (isFrontCard) "Sisi Belakang" else "Sisi Depan",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WizOrangeAccent
+                            color = WizOrangeAccent,
+                            maxLines = 1
                         )
                     }
                 }
@@ -132,14 +143,15 @@ fun KtaDigitalDialog(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aspectRatio(1.68f) // Horizontal ID Card Aspect Ratio (e.g. CR-80 card)
+                        .height(200.dp) // Fixed Height for Crisp Landscape Card Aspect Ratio
                         .border(
                             width = 2.dp,
                             brush = Brush.linearGradient(
                                 colors = listOf(WizOrangeAccent, WizPrimaryGreen, WizOrangeAccent)
                             ),
                             shape = RoundedCornerShape(18.dp)
-                        ),
+                        )
+                        .clickable { isFrontCard = !isFrontCard },
                     shape = RoundedCornerShape(18.dp),
                     shadowElevation = 12.dp
                 ) {
@@ -169,35 +181,44 @@ fun KtaDigitalDialog(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        modifier = Modifier.weight(1f),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
                                         Surface(
-                                            shape = RoundedCornerShape(6.dp),
+                                            shape = RoundedCornerShape(4.dp),
                                             color = Color.White,
                                             modifier = Modifier.padding(end = 6.dp)
                                         ) {
                                             Text(
                                                 text = " WIZ ",
                                                 fontWeight = FontWeight.Black,
-                                                fontSize = 11.sp,
+                                                fontSize = 10.sp,
                                                 color = WizPrimaryGreen
                                             )
                                         }
-                                        Column {
+                                        Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = "LAZNAS WAHDAH INSPIRASI ZAKAT",
                                                 fontWeight = FontWeight.Black,
                                                 fontSize = 11.sp,
                                                 color = Color.White,
-                                                letterSpacing = 0.5.sp
+                                                letterSpacing = 0.5.sp,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
-                                                text = "SK KEMENAG RI NO. 512 TAHUN 2019 • PERWAKILAN SULSEL",
+                                                text = "SK KEMENAG RI NO. 512 TAHUN 2019 • SULSEL",
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 8.sp,
-                                                color = WizOrangeAccent
+                                                color = WizOrangeAccent,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
                                             )
                                         }
                                     }
+
+                                    Spacer(modifier = Modifier.width(6.dp))
 
                                     Surface(
                                         shape = RoundedCornerShape(6.dp),
@@ -218,7 +239,8 @@ fun KtaDigitalDialog(
                                                 text = "AMIL RESMI",
                                                 fontSize = 8.sp,
                                                 fontWeight = FontWeight.Black,
-                                                color = Color.White
+                                                color = Color.White,
+                                                maxLines = 1
                                             )
                                         }
                                     }
@@ -243,7 +265,7 @@ fun KtaDigitalDialog(
                                         color = Color.White,
                                         border = androidx.compose.foundation.BorderStroke(2.dp, WizOrangeAccent),
                                         modifier = Modifier
-                                            .size(72.dp)
+                                            .size(64.dp)
                                             .clip(RoundedCornerShape(12.dp))
                                     ) {
                                         NetworkAvatarImage(
@@ -251,7 +273,7 @@ fun KtaDigitalDialog(
                                             contentDescription = session.pribadi.nama,
                                             modifier = Modifier.fillMaxSize(),
                                             placeholderTint = WizPrimaryGreen,
-                                            placeholderSize = 40.dp
+                                            placeholderSize = 36.dp
                                         )
                                     }
 
@@ -265,7 +287,7 @@ fun KtaDigitalDialog(
                                         Text(
                                             text = session.pribadi.nama,
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 14.sp,
+                                            fontSize = 13.sp,
                                             color = Color.White,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -273,12 +295,14 @@ fun KtaDigitalDialog(
                                         Text(
                                             text = "Kode Amil: ${session.code} • ID #${session.idAmil}",
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 10.sp,
-                                            color = WizOrangeAccent
+                                            fontSize = 9.5.sp,
+                                            color = WizOrangeAccent,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = session.peranJabatan,
-                                            fontSize = 10.sp,
+                                            fontSize = 9.5.sp,
                                             color = Color.White.copy(alpha = 0.95f),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -287,16 +311,13 @@ fun KtaDigitalDialog(
                                             text = session.geraiWiz,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Color.White.copy(alpha = 0.8f)
-                                        )
-                                        Text(
-                                            text = "TMT Bertugas: ${session.startedAt}",
-                                            fontSize = 8.sp,
-                                            color = Color.White.copy(alpha = 0.7f)
+                                            color = Color.White.copy(alpha = 0.85f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
 
-                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
 
                                     // Right: QR Code Scanner Matrix Canvas & Hologram Security Badge
                                     Column(
@@ -304,11 +325,11 @@ fun KtaDigitalDialog(
                                         verticalArrangement = Arrangement.Center
                                     ) {
                                         Surface(
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = RoundedCornerShape(6.dp),
                                             color = Color.White,
-                                            modifier = Modifier.padding(bottom = 4.dp)
+                                            modifier = Modifier.padding(bottom = 2.dp)
                                         ) {
-                                            Canvas(modifier = Modifier.size(54.dp).padding(4.dp)) {
+                                            Canvas(modifier = Modifier.size(48.dp).padding(3.dp)) {
                                                 val sizePx = size.width
                                                 val cellSize = sizePx / 5f
 
@@ -331,14 +352,15 @@ fun KtaDigitalDialog(
                                                 imageVector = Icons.Default.Shield,
                                                 contentDescription = "Hologram Security",
                                                 tint = WizOrangeAccent,
-                                                modifier = Modifier.size(12.dp)
+                                                modifier = Modifier.size(10.dp)
                                             )
                                             Spacer(modifier = Modifier.width(2.dp))
                                             Text(
-                                                text = "VERIFIED KTA",
+                                                text = "VERIFIED",
                                                 fontSize = 7.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color.White
+                                                color = Color.White,
+                                                maxLines = 1
                                             )
                                         }
                                     }
@@ -358,13 +380,15 @@ fun KtaDigitalDialog(
                                     Text(
                                         text = "Status: ${session.status.uppercase()} BERTUGAS",
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 9.sp,
-                                        color = WizOrangeAccent
+                                        fontSize = 8.5.sp,
+                                        color = WizOrangeAccent,
+                                        maxLines = 1
                                     )
                                     Text(
-                                        text = "WIZ Sulawesi Selatan • Masa Berlaku s/d Dec 2028",
+                                        text = "WIZ Sulawesi Selatan • Dec 2028",
                                         fontSize = 8.sp,
-                                        color = Color.White.copy(alpha = 0.85f)
+                                        color = Color.White.copy(alpha = 0.85f),
+                                        maxLines = 1
                                     )
                                 }
                             }
@@ -377,15 +401,16 @@ fun KtaDigitalDialog(
                                 Text(
                                     text = "KETENTUAN & SYARAT PENUGASAN AMIL RESMI WIZ",
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 10.sp,
-                                    color = WizOrangeAccent
+                                    fontSize = 9.5.sp,
+                                    color = WizOrangeAccent,
+                                    maxLines = 1
                                 )
 
-                                Spacer(modifier = Modifier.height(4.dp))
+                                HorizontalDivider(color = Color.White.copy(alpha = 0.2f))
 
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
-                                        text = "1. Kartu Tanda Amil (KTA) ini merupakan dokumen resmi penugasan amil zakat WIZ.",
+                                        text = "1. Kartu Tanda Amil (KTA) ini merupakan bukti sah penugasan amil zakat WIZ.",
                                         fontSize = 8.sp,
                                         color = Color.White.copy(alpha = 0.9f)
                                     )
@@ -401,7 +426,7 @@ fun KtaDigitalDialog(
                                     )
                                 }
 
-                                Spacer(modifier = Modifier.height(6.dp))
+                                HorizontalDivider(color = Color.White.copy(alpha = 0.2f))
 
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -409,20 +434,20 @@ fun KtaDigitalDialog(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column {
-                                        Text("SK Amanah Kerja:", fontSize = 8.sp, color = WizOrangeAccent)
-                                        Text(session.berkas.nomorSkAmanah, fontSize = 8.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                                        Text("Tgl SK: ${session.berkas.tanggalSkAmanah}", fontSize = 8.sp, color = Color.White.copy(alpha = 0.8f))
+                                        Text("SK Amanah Kerja:", fontSize = 7.5.sp, color = WizOrangeAccent)
+                                        Text(session.berkas.nomorSkAmanah, fontSize = 8.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
+                                        Text("Tgl SK: ${session.berkas.tanggalSkAmanah}", fontSize = 7.5.sp, color = Color.White.copy(alpha = 0.8f))
                                     }
 
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("Pengesahan Pusat", fontSize = 8.sp, color = Color.White.copy(alpha = 0.8f))
-                                        Text("Ketua WIZ Sulsel", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                        Text("Pengesahan Pusat", fontSize = 7.5.sp, color = Color.White.copy(alpha = 0.8f))
+                                        Text("Ketua WIZ Sulsel", fontSize = 8.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
                                         Surface(
                                             shape = RoundedCornerShape(4.dp),
-                                            color = WizOrangeAccent.copy(alpha = 0.2f)
+                                            color = WizOrangeAccent.copy(alpha = 0.25f)
                                         ) {
                                             Text(
-                                                text = " [TERMETERAL DOKUMEN] ",
+                                                text = " [METERAL RESMI] ",
                                                 fontSize = 7.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = WizOrangeAccent
