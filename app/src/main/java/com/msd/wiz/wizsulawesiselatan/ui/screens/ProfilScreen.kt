@@ -1,11 +1,27 @@
 package com.msd.wiz.wizsulawesiselatan.ui.screens
 
-import androidx.compose.animation.*
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,11 +35,29 @@ import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.HomeWork
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Logout
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,7 +66,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.msd.wiz.wizsulawesiselatan.data.model.AmilPegawai
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.AmilData
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.UserData
+import com.msd.wiz.wizsulawesiselatan.ui.components.NetworkAvatarImage
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 import com.msd.wiz.wizsulawesiselatan.ui.viewmodel.WizViewModel
@@ -40,6 +76,10 @@ import com.msd.wiz.wizsulawesiselatan.ui.viewmodel.WizViewModel
 @Composable
 fun ProfilScreen(viewModel: WizViewModel) {
     val amilProfile by viewModel.amilProfile.collectAsState()
+    val apiUserData by viewModel.apiUserData.collectAsState()
+    val apiAmilData by viewModel.apiAmilData.collectAsState()
+    val isProfileLoading by viewModel.isProfileLoading.collectAsState()
+    val profileError by viewModel.profileError.collectAsState()
 
     val isEditPribadiOpen by viewModel.isEditPribadiOpen.collectAsState()
     val isEditKeluargaOpen by viewModel.isEditKeluargaOpen.collectAsState()
@@ -47,6 +87,23 @@ fun ProfilScreen(viewModel: WizViewModel) {
     val isEditBerkasOpen by viewModel.isEditBerkasOpen.collectAsState()
 
     var selectedProfileTab by remember { mutableStateOf(0) } // 0: Pribadi, 1: Keluarga, 2: Pendidikan, 3: Berkas
+
+    LaunchedEffect(apiAmilData) {
+        if (apiAmilData == null && !isProfileLoading && profileError == null) {
+            viewModel.refreshAmilProfile()
+        }
+    }
+
+    val displayName = apiAmilData?.attributes?.fullName
+        ?: apiUserData?.attributes?.name
+        ?: "Memuat Profil..."
+    val displayRoleTitle = amilProfile?.peranJabatan
+        ?: apiUserData?.attributes?.roles?.takeIf { it.isNotEmpty() }?.joinToString(", ")
+        ?: "Amil WIZ"
+    val displayCode = apiAmilData?.attributes?.code ?: "-"
+    val displayStatus = apiAmilData?.attributes?.status?.uppercase() ?: "-"
+    val displayAvatarUrl = apiAmilData?.attributes?.avatarUrl
+    val displayEmail = apiUserData?.attributes?.email ?: amilProfile?.email ?: "-"
 
     Column(
         modifier = Modifier
@@ -79,6 +136,29 @@ fun ProfilScreen(viewModel: WizViewModel) {
                         .align(Alignment.TopStart)
                 )
 
+                IconButton(
+                    onClick = { viewModel.refreshAmilProfile() },
+                    enabled = !isProfileLoading,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .align(Alignment.TopEnd)
+                ) {
+                    if (isProfileLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = Color.White
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Muat Ulang Profil dari Server",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -90,16 +170,17 @@ fun ProfilScreen(viewModel: WizViewModel) {
                         Surface(
                             shape = CircleShape,
                             color = WizOrangeAccent,
-                            modifier = Modifier.size(76.dp)
+                            modifier = Modifier
+                                .size(76.dp)
+                                .clip(CircleShape)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Person,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(42.dp)
-                                )
-                            }
+                            NetworkAvatarImage(
+                                imageUrl = displayAvatarUrl,
+                                contentDescription = displayName,
+                                modifier = Modifier.fillMaxSize(),
+                                placeholderTint = Color.White,
+                                placeholderSize = 42.dp
+                            )
                         }
 
                         Surface(
@@ -107,13 +188,13 @@ fun ProfilScreen(viewModel: WizViewModel) {
                             color = WizPrimaryGreen,
                             modifier = Modifier
                                 .size(26.dp)
-                                .clickable { viewModel.showSnackbar("Fitur ubah foto profil pegawai Amil dibuka!") },
+                                .clickable { viewModel.showSnackbar("Foto profil diambil dari data Amil server.") },
                             shadowElevation = 4.dp
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.PhotoCamera,
-                                    contentDescription = "Ubah Foto Profil",
+                                    contentDescription = "Foto Profil",
                                     tint = Color.White,
                                     modifier = Modifier.size(14.dp)
                                 )
@@ -124,7 +205,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = amilProfile.pribadi.nama,
+                        text = displayName,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
                         color = Color.White,
@@ -134,31 +215,32 @@ fun ProfilScreen(viewModel: WizViewModel) {
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = amilProfile.peranJabatan,
+                        text = displayRoleTitle,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.White.copy(alpha = 0.95f),
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(2.dp))
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color.White.copy(alpha = 0.25f),
-                        modifier = Modifier.padding(vertical = 3.dp)
-                    ) {
-                        Text(
-                            text = "${amilProfile.role.levelName} • ${amilProfile.role.title}",
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
+                    if (amilProfile != null) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = Color.White.copy(alpha = 0.25f),
+                            modifier = Modifier.padding(vertical = 3.dp)
+                        ) {
+                            Text(
+                                text = "${amilProfile!!.role.levelName} • ${amilProfile!!.role.title}",
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
                     }
 
                     Text(
-                        text = "ID: ${amilProfile.idAmil}",
+                        text = "Kode: $displayCode • ID #${apiAmilData?.id ?: "-"}",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = WizOrangeAccent,
@@ -178,7 +260,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                             Icon(Icons.Default.HomeWork, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
                             Spacer(modifier = Modifier.width(5.dp))
                             Text(
-                                text = amilProfile.geraiWiz,
+                                text = "Status: $displayStatus",
                                 fontSize = 11.sp,
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
@@ -199,58 +281,145 @@ fun ProfilScreen(viewModel: WizViewModel) {
             color = MaterialTheme.colorScheme.surface
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Data Pegawai Amil WIZ",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = WizPrimaryGreen
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Data Pegawai Amil WIZ",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = WizPrimaryGreen
+                    )
+
+                    IconButton(
+                        onClick = { viewModel.refreshAmilProfile() },
+                        enabled = !isProfileLoading,
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        if (isProfileLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = WizPrimaryGreen
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Sinkronkan Profil dari Server",
+                                tint = WizPrimaryGreen,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                ScrollableTabRow(
-                    selectedTabIndex = selectedProfileTab,
-                    containerColor = WizPrimaryGreen.copy(alpha = 0.08f),
-                    contentColor = WizPrimaryGreen,
-                    edgePadding = 8.dp
-                ) {
-                    Tab(
-                        selected = selectedProfileTab == 0,
-                        onClick = { selectedProfileTab = 0 },
-                        text = { Text("Pribadi", fontWeight = FontWeight.Bold, fontSize = 11.sp) }
-                    )
-                    Tab(
-                        selected = selectedProfileTab == 1,
-                        onClick = { selectedProfileTab = 1 },
-                        text = { Text("Keluarga", fontWeight = FontWeight.Bold, fontSize = 11.sp) }
-                    )
-                    Tab(
-                        selected = selectedProfileTab == 2,
-                        onClick = { selectedProfileTab = 2 },
-                        text = { Text("Pendidikan", fontWeight = FontWeight.Bold, fontSize = 11.sp) }
-                    )
-                    Tab(
-                        selected = selectedProfileTab == 3,
-                        onClick = { selectedProfileTab = 3 },
-                        text = { Text("Berkas SK", fontWeight = FontWeight.Bold, fontSize = 11.sp) }
-                    )
-                }
+                when {
+                    apiAmilData == null && isProfileLoading -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            CircularProgressIndicator(color = WizPrimaryGreen)
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = "Memuat data profil Amil dari API...",
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    apiAmilData == null -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = profileError ?: "Data profil Amil belum dimuat dari server.",
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.error,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Button(
+                                onClick = { viewModel.refreshAmilProfile() },
+                                colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Muat Ulang dari Server", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    else -> {
+                        val currentApiAmil = apiAmilData!!
+                        ScrollableTabRow(
+                            selectedTabIndex = selectedProfileTab,
+                            containerColor = WizPrimaryGreen.copy(alpha = 0.08f),
+                            contentColor = WizPrimaryGreen,
+                            edgePadding = 8.dp
+                        ) {
+                            Tab(
+                                selected = selectedProfileTab == 0,
+                                onClick = { selectedProfileTab = 0 },
+                                text = { Text("Pribadi", fontWeight = FontWeight.Bold, fontSize = 11.sp) }
+                            )
+                            Tab(
+                                selected = selectedProfileTab == 1,
+                                onClick = { selectedProfileTab = 1 },
+                                text = { Text("Keluarga", fontWeight = FontWeight.Bold, fontSize = 11.sp) }
+                            )
+                            Tab(
+                                selected = selectedProfileTab == 2,
+                                onClick = { selectedProfileTab = 2 },
+                                text = { Text("Pendidikan", fontWeight = FontWeight.Bold, fontSize = 11.sp) }
+                            )
+                            Tab(
+                                selected = selectedProfileTab == 3,
+                                onClick = { selectedProfileTab = 3 },
+                                text = { Text("Berkas SK", fontWeight = FontWeight.Bold, fontSize = 11.sp) }
+                            )
+                        }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
 
-                AnimatedContent(
-                    targetState = selectedProfileTab,
-                    transitionSpec = {
-                        fadeIn(animationSpec = tween(220)) + slideInHorizontally(initialOffsetX = { 100 }) togetherWith
-                                fadeOut(animationSpec = tween(180)) + slideOutHorizontally(targetOffsetX = { -100 })
-                    },
-                    label = "ProfileTabContentTransition"
-                ) { targetTab ->
-                    when (targetTab) {
-                        0 -> PribadiTabContent(amilProfile = amilProfile, onEdit = { viewModel.openEditPribadi() })
-                        1 -> KeluargaTabContent(amilProfile = amilProfile, onEdit = { viewModel.openEditKeluarga() })
-                        2 -> PendidikanTabContent(amilProfile = amilProfile, onEdit = { viewModel.openEditPendidikan() })
-                        3 -> BerkasTabContent(amilProfile = amilProfile, onEdit = { viewModel.openEditBerkas() })
+                        AnimatedContent(
+                            targetState = selectedProfileTab,
+                            transitionSpec = {
+                                fadeIn(animationSpec = tween(220)) + slideInHorizontally(initialOffsetX = { 100 }) togetherWith
+                                        fadeOut(animationSpec = tween(180)) + slideOutHorizontally(targetOffsetX = { -100 })
+                            },
+                            label = "ProfileTabContentTransition"
+                        ) { targetTab ->
+                            when (targetTab) {
+                                0 -> PribadiTabContent(
+                                    apiAmilData = currentApiAmil,
+                                    apiUserData = apiUserData,
+                                    fallbackEmail = displayEmail,
+                                    onEdit = { viewModel.openEditPribadi() }
+                                )
+                                1 -> KeluargaTabContent(
+                                    apiAmilData = currentApiAmil,
+                                    onEdit = { viewModel.openEditKeluarga() }
+                                )
+                                2 -> PendidikanTabContent(
+                                    apiAmilData = currentApiAmil,
+                                    onEdit = { viewModel.openEditPendidikan() }
+                                )
+                                3 -> BerkasTabContent(
+                                    apiAmilData = currentApiAmil,
+                                    onEdit = { viewModel.openEditBerkas() }
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -282,21 +451,21 @@ fun ProfilScreen(viewModel: WizViewModel) {
                     subtitle = "Tampilkan QR Code Identitas Resmi Amil",
                     onClick = { viewModel.openKtaDialog() }
                 )
-                Divider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ProfileMenuItem(
                     icon = Icons.Default.Assessment,
                     title = "Export Laporan Rekapitulasi Zakat",
                     subtitle = "Unduh Laporan Audit Penghimpunan & Mustahik (PDF/Excel)",
                     onClick = { viewModel.openExportReportDialog() }
                 )
-                Divider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ProfileMenuItem(
                     icon = Icons.Default.Lock,
                     title = "Pengaturan Tema Tampilan",
                     subtitle = "Pilih Mode Terang, Gelap, atau Ikuti Sistem",
                     onClick = { viewModel.openThemeDialog() }
                 )
-                Divider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 // Biometric Toggle Item
                 val isBiometricEnabled by viewModel.isBiometricEnabled.collectAsState()
@@ -363,49 +532,82 @@ fun ProfilScreen(viewModel: WizViewModel) {
         Spacer(modifier = Modifier.height(32.dp))
     }
 
-    // Individual Section Edit Dialogs
-    if (isEditPribadiOpen) {
-        EditPribadiDialog(
-            amilProfile = amilProfile,
-            onDismiss = { viewModel.closeEditPribadi() },
-            onSave = { viewModel.saveAmilProfile(it) }
-        )
-    }
+    // Individual Section Edit Dialogs (when profile is loaded)
+    val loadedProfile = amilProfile
+    if (loadedProfile != null) {
+        if (isEditPribadiOpen) {
+            EditPribadiDialog(
+                amilProfile = loadedProfile,
+                onDismiss = { viewModel.closeEditPribadi() },
+                onSave = { viewModel.saveAmilProfile(it) }
+            )
+        }
 
-    if (isEditKeluargaOpen) {
-        EditKeluargaDialog(
-            amilProfile = amilProfile,
-            onDismiss = { viewModel.closeEditKeluarga() },
-            onSave = { viewModel.saveAmilProfile(it) }
-        )
-    }
+        if (isEditKeluargaOpen) {
+            EditKeluargaDialog(
+                amilProfile = loadedProfile,
+                onDismiss = { viewModel.closeEditKeluarga() },
+                onSave = { viewModel.saveAmilProfile(it) }
+            )
+        }
 
-    if (isEditPendidikanOpen) {
-        EditPendidikanDialog(
-            amilProfile = amilProfile,
-            onDismiss = { viewModel.closeEditPendidikan() },
-            onSave = { viewModel.saveAmilProfile(it) }
-        )
-    }
+        if (isEditPendidikanOpen) {
+            EditPendidikanDialog(
+                amilProfile = loadedProfile,
+                onDismiss = { viewModel.closeEditPendidikan() },
+                onSave = { viewModel.saveAmilProfile(it) }
+            )
+        }
 
-    if (isEditBerkasOpen) {
-        EditBerkasDialog(
-            amilProfile = amilProfile,
-            onDismiss = { viewModel.closeEditBerkas() },
-            onSave = { viewModel.saveAmilProfile(it) }
-        )
+        if (isEditBerkasOpen) {
+            EditBerkasDialog(
+                amilProfile = loadedProfile,
+                onDismiss = { viewModel.closeEditBerkas() },
+                onSave = { viewModel.saveAmilProfile(it) }
+            )
+        }
     }
 }
 
 @Composable
-private fun PribadiTabContent(amilProfile: AmilPegawai, onEdit: () -> Unit) {
+private fun PribadiTabContent(
+    apiAmilData: AmilData,
+    apiUserData: UserData?,
+    fallbackEmail: String,
+    onEdit: () -> Unit
+) {
+    val attr = apiAmilData.attributes
     Column {
-        ProfileInfoRow(label = "Nama Lengkap", value = amilProfile.pribadi.nama, isBold = true)
-        ProfileInfoRow(label = "Tempat, Tanggal Lahir", value = "${amilProfile.pribadi.tempatLahir}, ${amilProfile.pribadi.tanggalLahir}")
-        ProfileInfoRow(label = "Alamat Domisili", value = amilProfile.pribadi.alamat)
-        ProfileInfoRow(label = "Nomor WhatsApp", value = amilProfile.nomorTelepon)
-        ProfileInfoRow(label = "Email WIZ Resmi", value = amilProfile.email)
-        ProfileInfoRow(label = "Gerai WIZ Penugasan", value = amilProfile.geraiWiz, isBold = true)
+        ProfileInfoRow(label = "Nama Lengkap", value = attr.fullName, isBold = true)
+        ProfileInfoRow(
+            label = "Tempat, Tanggal Lahir",
+            value = "${attr.placeOfBirth ?: "-"}, ${attr.dateOfBirth ?: "-"}"
+        )
+
+        val addresses = attr.addresses.orEmpty()
+        if (addresses.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(text = "Daftar Alamat", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            addresses.forEach { addr ->
+                val primaryTag = if (addr.isPrimary) " • Utama" else ""
+                val postal = addr.postalCode?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""
+                Text(
+                    text = "• [${addr.addressType}$primaryTag] ${addr.address}$postal",
+                    fontSize = 13.sp,
+                    fontWeight = if (addr.isPrimary) FontWeight.Bold else FontWeight.Medium,
+                    color = if (addr.isPrimary) WizPrimaryGreen else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(vertical = 2.dp)
+                )
+            }
+        } else {
+            ProfileInfoRow(label = "Alamat", value = "Belum ada data alamat")
+        }
+
+        ProfileInfoRow(label = "Nomor Telepon / WhatsApp", value = attr.phone?.ifBlank { "-" } ?: "-")
+        ProfileInfoRow(label = "Email Akun", value = apiUserData?.attributes?.email ?: fallbackEmail)
+        ProfileInfoRow(label = "Kode Amil", value = attr.code)
+        ProfileInfoRow(label = "Mulai Bertugas", value = attr.startedAt ?: "-")
+        ProfileInfoRow(label = "Status Keaktifan", value = attr.status?.uppercase() ?: "-", isBold = true)
 
         Spacer(modifier = Modifier.height(14.dp))
         Button(
@@ -423,13 +625,43 @@ private fun PribadiTabContent(amilProfile: AmilPegawai, onEdit: () -> Unit) {
 }
 
 @Composable
-private fun KeluargaTabContent(amilProfile: AmilPegawai, onEdit: () -> Unit) {
+private fun KeluargaTabContent(apiAmilData: AmilData, onEdit: () -> Unit) {
+    val members = apiAmilData.attributes.familyMembers.orEmpty()
     Column {
-        ProfileInfoRow(label = "Pasangan (Istri/Suami)", value = amilProfile.keluarga.namaIstriSuami, isBold = true)
-        Spacer(modifier = Modifier.height(8.dp))
-        Text("Daftar Anak & Usia:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
-        amilProfile.keluarga.daftarAnak.forEachIndexed { index, anak ->
-            Text("• ${index + 1}. $anak", fontSize = 13.sp, modifier = Modifier.padding(vertical = 2.dp))
+        if (members.isNotEmpty()) {
+            val spouse = members.firstOrNull {
+                val r = it.relationshipType.lowercase()
+                r == "istri" || r == "suami" || r == "pasangan"
+            }
+            if (spouse != null) {
+                val spouseBirth = spouse.dateOfBirth?.let { " (Lahir: $it)" } ?: ""
+                ProfileInfoRow(
+                    label = "Pasangan (${spouse.relationshipType.replaceFirstChar { it.uppercase() }})",
+                    value = "${spouse.name}$spouseBirth",
+                    isBold = true
+                )
+            }
+            val others = members.filter { it != spouse }
+            if (others.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Anggota Keluarga / Anak:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                others.forEachIndexed { index, member ->
+                    val dob = member.dateOfBirth?.let { " (Lahir: $it)" } ?: ""
+                    val rel = member.relationshipType.replaceFirstChar { it.uppercase() }
+                    Text(
+                        text = "• ${index + 1}. ${member.name} [$rel]$dob",
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(vertical = 2.dp)
+                    )
+                }
+            }
+        } else {
+            Text(
+                text = "Belum ada data keluarga pada server.",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
         }
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -448,12 +680,28 @@ private fun KeluargaTabContent(amilProfile: AmilPegawai, onEdit: () -> Unit) {
 }
 
 @Composable
-private fun PendidikanTabContent(amilProfile: AmilPegawai, onEdit: () -> Unit) {
+private fun PendidikanTabContent(apiAmilData: AmilData, onEdit: () -> Unit) {
+    val educations = apiAmilData.attributes.educations.orEmpty()
+        .sortedByDescending { it.graduationYear ?: 0 }
     Column {
-        ProfileInfoRow(label = "Tingkat Pendidikan", value = amilProfile.pendidikan.tingkatTerakhir, isBold = true)
-        ProfileInfoRow(label = "Jurusan", value = amilProfile.pendidikan.jurusan)
-        ProfileInfoRow(label = "Universitas / Sekolah", value = amilProfile.pendidikan.institusiSekolah)
-        ProfileInfoRow(label = "Status Ijazah", value = amilProfile.berkas.fotoIjazahStatus)
+        if (educations.isNotEmpty()) {
+            Text("Riwayat Pendidikan:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+            Spacer(modifier = Modifier.height(4.dp))
+            educations.forEachIndexed { index, edu ->
+                ProfileInfoRow(
+                    label = "${edu.educationLevelName} • Lulus ${edu.graduationYear ?: "-"}",
+                    value = edu.institutionName,
+                    isBold = index == 0
+                )
+            }
+        } else {
+            Text(
+                text = "Belum ada riwayat pendidikan pada server.",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
 
         Spacer(modifier = Modifier.height(14.dp))
         Button(
@@ -471,11 +719,36 @@ private fun PendidikanTabContent(amilProfile: AmilPegawai, onEdit: () -> Unit) {
 }
 
 @Composable
-private fun BerkasTabContent(amilProfile: AmilPegawai, onEdit: () -> Unit) {
+private fun BerkasTabContent(apiAmilData: AmilData, onEdit: () -> Unit) {
+    val attr = apiAmilData.attributes
+    val documents = attr.documents.orEmpty()
     Column {
-        ProfileInfoRow(label = "Foto KTP", value = amilProfile.berkas.fotoKtpStatus)
-        ProfileInfoRow(label = "Foto KK", value = amilProfile.berkas.fotoKkStatus)
-        ProfileInfoRow(label = "SK Amanah Kerja WIZ", value = "${amilProfile.berkas.nomorSkAmanah} (${amilProfile.berkas.tanggalSkAmanah})", isBold = true)
+        if (documents.isNotEmpty()) {
+            documents.forEach { doc ->
+                val exp = doc.expiresAt?.take(10)?.let { " (Berlaku s/d $it)" } ?: ""
+                ProfileInfoRow(
+                    label = "Dokumen ${doc.documentTypeName}",
+                    value = "${doc.originalName}$exp"
+                )
+            }
+        } else {
+            Text(
+                text = "Belum ada berkas dokumen pada server.",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 4.dp)
+            )
+        }
+
+        ProfileInfoRow(
+            label = "Identitas Amil Server",
+            value = "ID #${apiAmilData.id} (${attr.code}) • Mulai ${attr.startedAt ?: "-"}",
+            isBold = true
+        )
+        ProfileInfoRow(
+            label = "Sertifikasi / Pelatihan / Penugasan",
+            value = "Sertifikasi: ${attr.certifications?.size ?: 0} • Pelatihan: ${attr.trainings?.size ?: 0} • Penugasan: ${attr.assignments?.size ?: 0}"
+        )
 
         Spacer(modifier = Modifier.height(14.dp))
         Button(

@@ -4,32 +4,41 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.msd.wiz.wizsulawesiselatan.data.model.AmilPegawai
+import com.msd.wiz.wizsulawesiselatan.data.model.EducationItem
+import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditPendidikanDialog(
     amilProfile: AmilPegawai,
     onDismiss: () -> Unit,
     onSave: (AmilPegawai) -> Unit
 ) {
-    var tingkatPendidikan by remember { mutableStateOf(amilProfile.pendidikan.tingkatTerakhir) }
-    var jurusan by remember { mutableStateOf(amilProfile.pendidikan.jurusan) }
-    var institusi by remember { mutableStateOf(amilProfile.pendidikan.institusiSekolah) }
-    var fotoIjazahStatus by remember { mutableStateOf(amilProfile.berkas.fotoIjazahStatus) }
+    val educationListState = remember { mutableStateOf(amilProfile.educationList.toMutableList()) }
+
+    var newLevelName by remember { mutableStateOf("S1") }
+    var newInstitutionName by remember { mutableStateOf("") }
+    var newGraduationYear by remember { mutableStateOf("2020") }
+
+    var isLevelDropdownExpanded by remember { mutableStateOf(false) }
 
     Dialog(
         onDismissRequest = {},
@@ -60,70 +69,135 @@ fun EditPendidikanDialog(
                         }
                     }
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(text = "Edit Pendidikan & Upload Ijazah", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = WizPrimaryGreen)
+                    Text(text = "Edit Riwayat Pendidikan API", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = WizPrimaryGreen)
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = tingkatPendidikan,
-                        onValueChange = { tingkatPendidikan = it },
-                        label = { Text("Pendidikan Terakhir", fontSize = 11.sp) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    OutlinedTextField(
-                        value = jurusan,
-                        onValueChange = { jurusan = it },
-                        label = { Text("Jurusan", fontSize = 11.sp) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp)
-                    )
+                Text(text = "Daftar Riwayat Pendidikan API:", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizPrimaryGreen)
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                educationListState.value.forEachIndexed { index, edu ->
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = WizPrimaryGreen.copy(alpha = 0.06f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 3.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "${edu.educationLevelName} • Lulus ${edu.graduationYear}",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    color = WizPrimaryGreen
+                                )
+                                Text(
+                                    text = edu.institutionName,
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            IconButton(
+                                onClick = { educationListState.value.removeAt(index) },
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "Hapus Pendidikan",
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                OutlinedTextField(
-                    value = institusi,
-                    onValueChange = { institusi = it },
-                    label = { Text("Institusi / Universitas / Sekolah", fontSize = 12.sp) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
+                // Add Education Form
+                Text(text = "+ Tambah Riwayat Pendidikan Baru:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizOrangeAccent)
+                Spacer(modifier = Modifier.height(4.dp))
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = WizPrimaryGreen.copy(alpha = 0.08f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ExposedDropdownMenuBox(
+                        expanded = isLevelDropdownExpanded,
+                        onExpandedChange = { isLevelDropdownExpanded = it },
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Icon(Icons.Default.Description, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Column {
-                                Text("Ijazah Terakhir", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizPrimaryGreen)
-                                Text("Status: $fotoIjazahStatus", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedTextField(
+                            value = newLevelName,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Jenjang", fontSize = 10.sp) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isLevelDropdownExpanded) },
+                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        ExposedDropdownMenu(
+                            expanded = isLevelDropdownExpanded,
+                            onDismissRequest = { isLevelDropdownExpanded = false }
+                        ) {
+                            listOf("SD", "SMP", "SMA/SMK", "D3", "S1", "S2", "S3").forEach { lvl ->
+                                DropdownMenuItem(
+                                    text = { Text(lvl, fontSize = 11.sp) },
+                                    onClick = { newLevelName = lvl; isLevelDropdownExpanded = false }
+                                )
                             }
                         }
-
-                        OutlinedButton(
-                            onClick = { fotoIjazahStatus = "Terverifikasi (Ijazah Baru Diunggah)" },
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Text("Ganti File", fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        }
                     }
+
+                    OutlinedTextField(
+                        value = newGraduationYear,
+                        onValueChange = { newGraduationYear = it.filter { ch -> ch.isDigit() } },
+                        label = { Text("Tahun Lulus", fontSize = 10.sp) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                OutlinedTextField(
+                    value = newInstitutionName,
+                    onValueChange = { newInstitutionName = it },
+                    label = { Text("Nama Sekolah / Kampus / Universitas", fontSize = 11.sp) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp)
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Button(
+                    onClick = {
+                        if (newInstitutionName.isNotBlank()) {
+                            val newItem = EducationItem(
+                                id = (educationListState.value.maxOfOrNull { it.id } ?: 0) + 1,
+                                educationLevelName = newLevelName,
+                                institutionName = newInstitutionName,
+                                graduationYear = newGraduationYear.toIntOrNull() ?: 2020
+                            )
+                            educationListState.value.add(newItem)
+                            newInstitutionName = ""
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Tambah Pendidikan Ke Daftar", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -134,9 +208,14 @@ fun EditPendidikanDialog(
                     }
                     Button(
                         onClick = {
+                            val latestEdu = educationListState.value.maxByOrNull { it.graduationYear }
                             val updated = amilProfile.copy(
-                                pendidikan = amilProfile.pendidikan.copy(tingkatTerakhir = tingkatPendidikan, jurusan = jurusan, institusiSekolah = institusi),
-                                berkas = amilProfile.berkas.copy(fotoIjazahStatus = fotoIjazahStatus)
+                                pendidikan = amilProfile.pendidikan.copy(
+                                    tingkatTerakhir = latestEdu?.educationLevelName ?: amilProfile.pendidikan.tingkatTerakhir,
+                                    institusiSekolah = latestEdu?.institutionName ?: amilProfile.pendidikan.institusiSekolah,
+                                    tahunLulus = latestEdu?.graduationYear?.toString() ?: amilProfile.pendidikan.tahunLulus
+                                ),
+                                educationList = educationListState.value
                             )
                             onSave(updated)
                         },

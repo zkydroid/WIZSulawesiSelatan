@@ -1,27 +1,63 @@
 package com.msd.wiz.wizsulawesiselatan.ui.screens
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VpnKey
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -33,7 +69,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.msd.wiz.wizsulawesiselatan.ui.components.WizLogo
@@ -46,17 +81,33 @@ fun LoginScreen(
     viewModel: WizViewModel,
     onLoginSuccess: () -> Unit
 ) {
-    var email by remember { mutableStateOf("zulfitrah@wiz.or.id") }
-    var password by remember { mutableStateOf("amil1234") }
+    val rememberedEmail = remember { viewModel.getRememberedEmail() }
+    var email by remember { mutableStateOf(rememberedEmail) }
+    var password by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
     var rememberMe by remember { mutableStateOf(true) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var isLoading by remember { mutableStateOf(false) }
-
-    var isLevelDropdownExpanded by remember { mutableStateOf(false) }
-    var selectedLevelLabel by remember { mutableStateOf("Zulfitrah, S.E. (Pusat)") }
+    var localErrorMessage by remember { mutableStateOf<String?>(null) }
 
     val isBiometricEnabled by viewModel.isBiometricEnabled.collectAsState()
+    val isLoading by viewModel.isLoginLoading.collectAsState()
+    val apiLoginError by viewModel.loginError.collectAsState()
+    val isLoggedIn by viewModel.isLoggedIn.collectAsState()
+
+    val displayError = localErrorMessage ?: apiLoginError
+
+    LaunchedEffect(isLoggedIn) {
+        if (isLoggedIn) {
+            onLoginSuccess()
+        }
+    }
+
+    val submitLogin: () -> Unit = {
+        if (email.isBlank() || password.isBlank()) {
+            localErrorMessage = "Email dan Kata Sandi wajib diisi!"
+        } else {
+            viewModel.login(email, password, rememberMe)
+        }
+    }
 
     // Smooth floating pulse animation for logo
     val infiniteTransition = rememberInfiniteTransition(label = "LogoPulseTransition")
@@ -151,109 +202,21 @@ fun LoginScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Silakan login dengan akun pegawai Amil Anda",
+                        text = "Masuk menggunakan akun Amil yang terdaftar di server WIZ",
                         style = MaterialTheme.typography.bodyMedium,
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Select Option Dropdown for Level Login (With Text Truncation & Ellipsis handling)
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        OutlinedTextField(
-                            value = selectedLevelLabel,
-                            onValueChange = {},
-                            readOnly = true,
-                            singleLine = true,
-                            label = {
-                                Text(
-                                    text = "Pilih Akses Level Login (Quick Demo)",
-                                    fontSize = 12.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Badge,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            },
-                            trailingIcon = {
-                                IconButton(onClick = { isLevelDropdownExpanded = !isLevelDropdownExpanded }) {
-                                    Icon(
-                                        imageVector = Icons.Default.ArrowDropDown,
-                                        contentDescription = "Pilih Level",
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary
-                            )
-                        )
-
-                        // Transparent Clickable Overlay Box ensuring 100% reliable tap detection
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .clickable { isLevelDropdownExpanded = true }
-                        )
-
-                        DropdownMenu(
-                            expanded = isLevelDropdownExpanded,
-                            onDismissRequest = { isLevelDropdownExpanded = false },
-                            modifier = Modifier
-                                .fillMaxWidth(0.85f)
-                                .background(MaterialTheme.colorScheme.surface)
-                        ) {
-                            viewModel.presetAccounts.forEach { acc ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Column(modifier = Modifier.padding(vertical = 2.dp)) {
-                                            Text(
-                                                text = "${acc.role.levelName} • ${acc.role.title}",
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 12.sp,
-                                                color = WizPrimaryGreen,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = "${acc.pribadi.nama} (${acc.geraiWiz})",
-                                                fontSize = 11.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        email = acc.email
-                                        password = "amil1234"
-                                        selectedLevelLabel = acc.pribadi.nama
-                                        isLevelDropdownExpanded = false
-                                        errorMessage = null
-                                    }
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
                     AnimatedVisibility(
-                        visible = errorMessage != null,
+                        visible = displayError != null,
                         enter = fadeIn() + expandVertically(),
                         exit = fadeOut() + shrinkVertically()
                     ) {
-                        errorMessage?.let { msg ->
+                        displayError?.let { msg ->
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -273,14 +236,16 @@ fun LoginScreen(
                         }
                     }
 
-                    // Email / ID Amil Field
+                    // Email Field
                     OutlinedTextField(
                         value = email,
                         onValueChange = {
                             email = it
-                            errorMessage = null
+                            localErrorMessage = null
+                            viewModel.clearLoginError()
                         },
-                        label = { Text("Email / ID Amil *", fontSize = 13.sp) },
+                        label = { Text("Email Amil *", fontSize = 13.sp) },
+                        placeholder = { Text("contoh: amil@wiz.or.id", fontSize = 13.sp) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Email,
@@ -290,6 +255,7 @@ fun LoginScreen(
                             )
                         },
                         singleLine = true,
+                        enabled = !isLoading,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
                             imeAction = ImeAction.Next
@@ -309,9 +275,11 @@ fun LoginScreen(
                         value = password,
                         onValueChange = {
                             password = it
-                            errorMessage = null
+                            localErrorMessage = null
+                            viewModel.clearLoginError()
                         },
                         label = { Text("Kata Sandi *", fontSize = 13.sp) },
+                        placeholder = { Text("Masukkan kata sandi", fontSize = 13.sp) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Lock,
@@ -331,9 +299,13 @@ fun LoginScreen(
                         },
                         visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         singleLine = true,
+                        enabled = !isLoading,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,
                             imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { submitLogin() }
                         ),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
@@ -384,22 +356,8 @@ fun LoginScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Button(
-                            onClick = {
-                                if (email.isBlank() || password.isBlank()) {
-                                    errorMessage = "Email / ID Amil dan Kata Sandi wajib diisi!"
-                                    return@Button
-                                }
-
-                                isLoading = true
-                                val success = viewModel.login(email, password)
-                                isLoading = false
-
-                                if (success) {
-                                    onLoginSuccess()
-                                } else {
-                                    errorMessage = "Akun tidak ditemukan. Periksa kembali email & kata sandi Anda."
-                                }
-                            },
+                            onClick = submitLogin,
+                            enabled = !isLoading,
                             modifier = Modifier
                                 .weight(1f)
                                 .height(52.dp),
@@ -433,13 +391,11 @@ fun LoginScreen(
                             }
                         }
 
-                        // Biometric Icon-Only Button (Orange Fingerprint Icon, no text!)
                         if (isBiometricEnabled) {
                             Surface(
                                 onClick = {
-                                    val success = viewModel.loginWithBiometric()
-                                    if (success) {
-                                        onLoginSuccess()
+                                    if (!isLoading) {
+                                        viewModel.loginWithBiometric()
                                     }
                                 },
                                 shape = RoundedCornerShape(16.dp),
@@ -485,7 +441,7 @@ fun LoginScreen(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Aplikasi Manajemen Amil v1.0.0 (Dev)",
+                    text = "Aplikasi Manajemen Amil v1.0.0",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = WizOrangeAccent,

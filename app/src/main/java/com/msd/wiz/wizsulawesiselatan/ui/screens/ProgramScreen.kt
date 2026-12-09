@@ -262,8 +262,8 @@ fun ProgramScreen(viewModel: WizViewModel) {
 
     if (isAjukanOpen) {
         AjukanProgramDialog(
-            geraiAmil = amilProfile.geraiWiz,
-            namaAmil = amilProfile.pribadi.nama,
+            geraiAmil = amilProfile?.geraiWiz ?: "WIZ Sulawesi Selatan",
+            namaAmil = amilProfile?.pribadi?.nama ?: "Amil WIZ",
             onDismiss = { viewModel.closeAjukanProgramDialog() },
             onSubmit = { nama, jenis, target, lokasi, deskripsi, file ->
                 viewModel.ajukanProgramProposal(nama, jenis, target, lokasi, deskripsi, file)
@@ -274,7 +274,7 @@ fun ProgramScreen(viewModel: WizViewModel) {
     selectedProposalDetail?.let { proposal ->
         ProposalTimelineDialog(
             proposal = proposal,
-            userRole = amilProfile.role,
+            userRole = amilProfile?.role ?: UserRole.KOORDINATOR_PROGRAM,
             currencyFormat = currencyFormat,
             onDismiss = { viewModel.closeProposalDetail() },
             onVerifikasiGerai = { setuju ->

@@ -6,9 +6,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.msd.wiz.wizsulawesiselatan.data.model.*
 import com.msd.wiz.wizsulawesiselatan.data.remote.RetrofitClient
-import com.msd.wiz.wizsulawesiselatan.data.remote.dto.LoginAttributes
-import com.msd.wiz.wizsulawesiselatan.data.remote.dto.LoginData
-import com.msd.wiz.wizsulawesiselatan.data.remote.dto.LoginRequestDto
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.AmilData
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.UserData
+import com.msd.wiz.wizsulawesiselatan.data.repository.AuthRepository
+import com.msd.wiz.wizsulawesiselatan.data.repository.AuthResult
 import com.msd.wiz.wizsulawesiselatan.data.repository.WizRepository
 import com.msd.wiz.wizsulawesiselatan.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.*
@@ -31,16 +32,42 @@ class WizViewModel(
     application: Application
 ) : AndroidViewModel(application) {
 
+    init {
+        RetrofitClient.init(application)
+    }
+
     private val repository: WizRepository = WizRepository()
+    private val authRepository: AuthRepository = AuthRepository()
     private val prefs = application.getSharedPreferences("wiz_app_prefs", Context.MODE_PRIVATE)
 
     // Auth State
     private val _isLoggedIn = MutableStateFlow(false)
     val isLoggedIn: StateFlow<Boolean> = _isLoggedIn.asStateFlow()
 
-    // Amil Pegawai Login Profile Data
-    private val _amilProfile = MutableStateFlow(repository.amilPegawaiProfile)
-    val amilProfile: StateFlow<AmilPegawai> = _amilProfile.asStateFlow()
+    private val _isLoginLoading = MutableStateFlow(false)
+    val isLoginLoading: StateFlow<Boolean> = _isLoginLoading.asStateFlow()
+
+    private val _loginError = MutableStateFlow<String?>(null)
+    val loginError: StateFlow<String?> = _loginError.asStateFlow()
+
+    private val _isProfileLoading = MutableStateFlow(false)
+    val isProfileLoading: StateFlow<Boolean> = _isProfileLoading.asStateFlow()
+
+    private val _profileError = MutableStateFlow<String?>(null)
+    val profileError: StateFlow<String?> = _profileError.asStateFlow()
+
+    private val _isCheckingSession = MutableStateFlow(false)
+    val isCheckingSession: StateFlow<Boolean> = _isCheckingSession.asStateFlow()
+
+    private val _apiUserData = MutableStateFlow<UserData?>(null)
+    val apiUserData: StateFlow<UserData?> = _apiUserData.asStateFlow()
+
+    private val _apiAmilData = MutableStateFlow<AmilData?>(null)
+    val apiAmilData: StateFlow<AmilData?> = _apiAmilData.asStateFlow()
+
+    // Amil Pegawai Login Profile Data (sourced strictly from API)
+    private val _amilProfile = MutableStateFlow<AmilPegawai?>(null)
+    val amilProfile: StateFlow<AmilPegawai?> = _amilProfile.asStateFlow()
 
     // Navigation State
     private val _selectedTab = MutableStateFlow(MainTab.DATA_AMIL)
@@ -177,6 +204,8 @@ class WizViewModel(
         namaFile: String
     ) {
         val amil = amilProfile.value
+        val gerai = amil?.geraiWiz ?: "WIZ Sulawesi Selatan"
+        val namaAmil = amil?.pribadi?.nama ?: _apiUserData.value?.attributes?.name ?: "Amil WIZ"
         repository.ajukanProgramProposal(
             namaKegiatan = namaKegiatan,
             jenisKegiatan = jenisKegiatan,
@@ -184,8 +213,8 @@ class WizViewModel(
             lokasi = lokasi,
             deskripsi = deskripsi,
             namaFile = namaFile,
-            gerai = amil.geraiWiz,
-            namaAmil = amil.pribadi.nama
+            gerai = gerai,
+            namaAmil = namaAmil
         )
         showSnackbar("Pengajuan program '$namaKegiatan' dikirim! Menunggu verifikasi Ketua Gerai.")
         closeAjukanProgramDialog()
@@ -288,6 +317,156 @@ class WizViewModel(
     fun openEditBerkas() { _isEditBerkasOpen.value = true }
     fun closeEditBerkas() { _isEditBerkasOpen.value = false }
 
+    // CRUD Operations for Addresses
+    fun addAddress(addressType: String, address: String, postalCode: String, isPrimary: Boolean) {
+        val currentProfile = _amilProfile.value ?: return
+        val newId = (currentProfile.addresses.maxOfOrNull { it.id } ?: 0) + 1
+        val newAddress = AddressItem(
+            id = newId,
+            addressType = addressType,
+            address = address,
+            postalCode = postalCode,
+            isPrimary = isPrimary
+        )
+        val updatedAddresses = if (isPrimary) {
+            currentProfile.addresses.map { it.copy(isPrimary = false) } + newAddress
+        } else {
+            currentProfile.addresses + newAddress
+        }
+        val updatedProfile = currentProfile.copy(
+            addresses = updatedAddresses,
+            pribadi = if (isPrimary || currentProfile.pribadi.alamat.isBlank()) {
+                currentProfile.pribadi.copy(alamat = address)
+            } else currentProfile.pribadi
+        )
+        _amilProfile.value = updatedProfile
+        showSnackbar("Alamat [$addressType] berhasil ditambahkan!")
+    }
+
+    fun updateAddress(id: Int, addressType: String, address: String, postalCode: String, isPrimary: Boolean) {
+        val currentProfile = _amilProfile.value ?: return
+        val updatedAddresses = currentProfile.addresses.map { item ->
+            if (item.id == id) {
+                item.copy(addressType = addressType, address = address, postalCode = postalCode, isPrimary = isPrimary)
+            } else if (isPrimary) {
+                item.copy(isPrimary = false)
+            } else item
+        }
+        val updatedProfile = currentProfile.copy(
+            addresses = updatedAddresses,
+            pribadi = if (isPrimary) currentProfile.pribadi.copy(alamat = address) else currentProfile.pribadi
+        )
+        _amilProfile.value = updatedProfile
+        showSnackbar("Alamat [$addressType] berhasil diperbarui!")
+    }
+
+    fun deleteAddress(id: Int) {
+        val currentProfile = _amilProfile.value ?: return
+        val updatedAddresses = currentProfile.addresses.filterNot { it.id == id }
+        _amilProfile.value = currentProfile.copy(addresses = updatedAddresses)
+        showSnackbar("Alamat berhasil dihapus!")
+    }
+
+    // CRUD Operations for Family Members
+    fun addFamilyMember(relationshipType: String, name: String, dateOfBirth: String?, notes: String?) {
+        val currentProfile = _amilProfile.value ?: return
+        val newId = (currentProfile.familyMemberList.maxOfOrNull { it.id } ?: 0) + 1
+        val newItem = FamilyMemberItem(
+            id = newId,
+            relationshipType = relationshipType,
+            name = name,
+            dateOfBirth = dateOfBirth,
+            notes = notes
+        )
+        val updatedList = currentProfile.familyMemberList + newItem
+        _amilProfile.value = currentProfile.copy(familyMemberList = updatedList)
+        showSnackbar("Anggota keluarga '$name' [$relationshipType] berhasil ditambahkan!")
+    }
+
+    fun updateFamilyMember(id: Int, relationshipType: String, name: String, dateOfBirth: String?, notes: String?) {
+        val currentProfile = _amilProfile.value ?: return
+        val updatedList = currentProfile.familyMemberList.map { item ->
+            if (item.id == id) {
+                item.copy(relationshipType = relationshipType, name = name, dateOfBirth = dateOfBirth, notes = notes)
+            } else item
+        }
+        _amilProfile.value = currentProfile.copy(familyMemberList = updatedList)
+        showSnackbar("Data anggota keluarga '$name' berhasil diperbarui!")
+    }
+
+    fun deleteFamilyMember(id: Int) {
+        val currentProfile = _amilProfile.value ?: return
+        val updatedList = currentProfile.familyMemberList.filterNot { it.id == id }
+        _amilProfile.value = currentProfile.copy(familyMemberList = updatedList)
+        showSnackbar("Anggota keluarga berhasil dihapus!")
+    }
+
+    // CRUD Operations for Education
+    fun addEducation(educationLevelName: String, institutionName: String, graduationYear: Int) {
+        val currentProfile = _amilProfile.value ?: return
+        val newId = (currentProfile.educationList.maxOfOrNull { it.id } ?: 0) + 1
+        val newItem = EducationItem(
+            id = newId,
+            educationLevelName = educationLevelName,
+            institutionName = institutionName,
+            graduationYear = graduationYear
+        )
+        val updatedList = currentProfile.educationList + newItem
+        _amilProfile.value = currentProfile.copy(educationList = updatedList)
+        showSnackbar("Riwayat pendidikan '$educationLevelName - $institutionName' berhasil ditambahkan!")
+    }
+
+    fun updateEducation(id: Int, educationLevelName: String, institutionName: String, graduationYear: Int) {
+        val currentProfile = _amilProfile.value ?: return
+        val updatedList = currentProfile.educationList.map { item ->
+            if (item.id == id) {
+                item.copy(educationLevelName = educationLevelName, institutionName = institutionName, graduationYear = graduationYear)
+            } else item
+        }
+        _amilProfile.value = currentProfile.copy(educationList = updatedList)
+        showSnackbar("Pendidikan '$educationLevelName' berhasil diperbarui!")
+    }
+
+    fun deleteEducation(id: Int) {
+        val currentProfile = _amilProfile.value ?: return
+        val updatedList = currentProfile.educationList.filterNot { it.id == id }
+        _amilProfile.value = currentProfile.copy(educationList = updatedList)
+        showSnackbar("Riwayat pendidikan berhasil dihapus!")
+    }
+
+    // CRUD Operations for Documents
+    fun addDocument(documentTypeName: String, originalName: String, expiresAt: String?) {
+        val currentProfile = _amilProfile.value ?: return
+        val newId = (currentProfile.documentList.maxOfOrNull { it.id } ?: 0) + 1
+        val newItem = DocumentItem(
+            id = newId,
+            documentTypeName = documentTypeName,
+            originalName = originalName,
+            expiresAt = expiresAt
+        )
+        val updatedList = currentProfile.documentList + newItem
+        _amilProfile.value = currentProfile.copy(documentList = updatedList)
+        showSnackbar("Dokumen '$documentTypeName ($originalName)' berhasil ditambahkan!")
+    }
+
+    fun updateDocument(id: Int, documentTypeName: String, originalName: String, expiresAt: String?) {
+        val currentProfile = _amilProfile.value ?: return
+        val updatedList = currentProfile.documentList.map { item ->
+            if (item.id == id) {
+                item.copy(documentTypeName = documentTypeName, originalName = originalName, expiresAt = expiresAt)
+            } else item
+        }
+        _amilProfile.value = currentProfile.copy(documentList = updatedList)
+        showSnackbar("Dokumen '$documentTypeName' berhasil diperbarui!")
+    }
+
+    fun deleteDocument(id: Int) {
+        val currentProfile = _amilProfile.value ?: return
+        val updatedList = currentProfile.documentList.filterNot { it.id == id }
+        _amilProfile.value = currentProfile.copy(documentList = updatedList)
+        showSnackbar("Dokumen berhasil dihapus!")
+    }
+
     fun openThemeDialog() { _isThemeDialogOpen.value = true }
     fun closeThemeDialog() { _isThemeDialogOpen.value = false }
 
@@ -321,100 +500,138 @@ class WizViewModel(
         showSnackbar(if (enabled) "Login Biometrik / Sidik Jari diaktifkan." else "Login Biometrik dinonaktifkan.")
     }
 
-    fun loginWithBiometric(): Boolean {
+    init {
+        if (authRepository.hasSavedSession()) {
+            restoreSavedSession(isStartupCheck = true)
+        }
+    }
+
+    private fun restoreSavedSession(isStartupCheck: Boolean = false) {
+        viewModelScope.launch {
+            if (isStartupCheck) {
+                _isCheckingSession.value = true
+            }
+            _isProfileLoading.value = true
+            _profileError.value = null
+            when (val result = authRepository.restoreSession()) {
+                is AuthResult.Success -> {
+                    _apiUserData.value = result.data.userData
+                    _apiAmilData.value = result.data.amilData
+                    _amilProfile.value = result.data.amilPegawai
+                    _profileError.value = result.data.profileError
+                    _isLoggedIn.value = true
+                }
+                is AuthResult.Error -> {
+                    _isLoggedIn.value = false
+                    if (result.httpCode != 401 && result.httpCode != 403 && !isStartupCheck) {
+                        _loginError.value = result.message
+                    }
+                }
+            }
+            _isProfileLoading.value = false
+            _isCheckingSession.value = false
+        }
+    }
+
+    fun getRememberedEmail(): String {
+        return RetrofitClient.getTokenManager()?.getRememberedEmail().orEmpty()
+    }
+
+    fun loginWithBiometric() {
         if (!_isBiometricEnabled.value) {
             showSnackbar("Login Biometrik belum diaktifkan. Silakan aktifkan di Pengaturan Profil Amil.")
-            return false
+            return
         }
-        _isLoggedIn.value = true
-        showSnackbar("Verifikasi Sidik Jari Berhasil! Selamat bertugas, ${_amilProfile.value.pribadi.nama}.")
-        return true
+        if (!authRepository.hasSavedSession()) {
+            _loginError.value = "Belum ada sesi API tersimpan. Silakan masuk dengan email & kata sandi terlebih dahulu."
+            return
+        }
+        restoreSavedSession(isStartupCheck = false)
     }
 
-    // Auth Actions
-    val presetAccounts = repository.PRESET_AMIL_ACCOUNTS
-
-    fun loginWithRoleAccount(account: AmilPegawai) {
-        _amilProfile.value = account
-        _isLoggedIn.value = true
-
-        // Configure default gerai filter & default tab based on User Role
-        when (account.role) {
-            UserRole.KETUA_PUSAT -> {
-                _selectedGeraiFilter.value = "Semua 21 Gerai Sulsel"
-                _selectedTab.value = MainTab.DATA_AMIL
-            }
-            UserRole.KETUA_GERAI -> {
-                _selectedGeraiFilter.value = account.geraiWiz
-                _selectedTab.value = MainTab.PROGRAM
-            }
-            UserRole.KOORDINATOR_PROGRAM -> {
-                _selectedTab.value = MainTab.PROGRAM
-                _selectedAmilSubTab.value = AmilSubTab.MUSTAHIK
-            }
-            UserRole.KOORDINATOR_KEUANGAN -> {
-                _selectedTab.value = MainTab.DATA_AMIL
-                _selectedAmilSubTab.value = AmilSubTab.MUZAKKI
-            }
-            UserRole.KOORDINATOR_MARKOM -> {
-                _selectedTab.value = MainTab.MARCOM
-                _selectedAmilSubTab.value = AmilSubTab.DONATUR
-            }
-        }
-
-        showSnackbar("Login Berhasil sebagai [${account.role.title}] - ${account.pribadi.nama} (${account.geraiWiz})")
+    fun clearLoginError() {
+        _loginError.value = null
     }
 
-    fun login(email: String, pass: String): Boolean {
-        if (email.isNotBlank() && pass.isNotBlank()) {
-            viewModelScope.launch {
-                try {
-                    val requestDto = LoginRequestDto(
-                        data = LoginData(
-                            attributes = LoginAttributes(
-                                email = email,
-                                password = pass,
-                                device_name = "android-amil-app"
-                            )
-                        )
-                    )
-                    val response = RetrofitClient.apiService.login(requestDto)
-                    if (response.isSuccessful && response.body() != null) {
-                        val body = response.body()!!
-                        val token = body.data.meta.token
-                        val userName = body.data.attributes.name
-                        showSnackbar("API Login Berhasil! Selamat datang, $userName")
+    fun login(email: String, pass: String, rememberMe: Boolean = true) {
+        val trimmedEmail = email.trim()
+        if (trimmedEmail.isBlank() || pass.isBlank()) {
+            _loginError.value = "Email dan Kata Sandi wajib diisi!"
+            return
+        }
+        if (_isLoginLoading.value) return
 
-                        try {
-                            val profileRes = RetrofitClient.apiService.getAmilProfile("Bearer $token")
-                            if (profileRes.isSuccessful && profileRes.body() != null) {
-                                val pData = profileRes.body()!!.data.attributes
-                                showSnackbar("Profil Amil '${pData.full_name}' dimuat dari server!")
-                            }
-                        } catch (e: Exception) {
-                            // ignore profile sync error if offline
-                        }
-                    }
-                } catch (e: Exception) {
-                    // Fallback to local demo mode seamlessly
+        viewModelScope.launch {
+            _isLoginLoading.value = true
+            _loginError.value = null
+
+            RetrofitClient.getTokenManager()?.saveRememberedEmail(
+                if (rememberMe) trimmedEmail else null
+            )
+
+            when (val result = authRepository.login(trimmedEmail, pass)) {
+                is AuthResult.Success -> {
+                    _apiUserData.value = result.data.userData
+                    _apiAmilData.value = result.data.amilData
+                    _amilProfile.value = result.data.amilPegawai
+                    _profileError.value = result.data.profileError
+                    _selectedGeraiFilter.value = "Semua 21 Gerai Sulsel"
+                    _selectedTab.value = MainTab.DATA_AMIL
+                    _isLoggedIn.value = true
+
+                    val displayName = result.data.amilPegawai?.pribadi?.nama
+                        ?: result.data.userData.attributes.name
+                    showSnackbar("Login Berhasil! Selamat datang, $displayName")
+                }
+                is AuthResult.Error -> {
+                    _loginError.value = result.message
                 }
             }
 
-            val matchedAccount = presetAccounts.find { it.email.equals(email, ignoreCase = true) }
-            if (matchedAccount != null) {
-                loginWithRoleAccount(matchedAccount)
-            } else {
-                _isLoggedIn.value = true
-                showSnackbar("Login Berhasil. Selamat bertugas, ${_amilProfile.value.pribadi.nama}!")
-            }
-            return true
+            _isLoginLoading.value = false
         }
-        return false
+    }
+
+    fun refreshAmilProfile() {
+        val userId = _apiUserData.value?.id ?: RetrofitClient.getTokenManager()?.getUserId()
+        if (userId.isNullOrBlank()) {
+            _profileError.value = "Sesi pengguna tidak ditemukan. Silakan login kembali."
+            return
+        }
+
+        viewModelScope.launch {
+            _isProfileLoading.value = true
+            _profileError.value = null
+            when (val result = authRepository.fetchAmilProfileForUser(
+                userId = userId,
+                userData = _apiUserData.value
+            )) {
+                is AuthResult.Success -> {
+                    _apiAmilData.value = result.data.first
+                    _amilProfile.value = result.data.second
+                    _profileError.value = null
+                    showSnackbar("Profil Amil '${result.data.second.pribadi.nama}' berhasil dimuat dari server.")
+                }
+                is AuthResult.Error -> {
+                    _profileError.value = result.message
+                    showSnackbar(result.message)
+                }
+            }
+            _isProfileLoading.value = false
+        }
     }
 
     fun logout() {
-        _isLoggedIn.value = false
-        showSnackbar("Anda telah keluar dari aplikasi Amil WIZ.")
+        viewModelScope.launch {
+            authRepository.logout()
+            _apiUserData.value = null
+            _apiAmilData.value = null
+            _amilProfile.value = null
+            _profileError.value = null
+            _loginError.value = null
+            _isLoggedIn.value = false
+            showSnackbar("Anda telah keluar dari aplikasi Amil WIZ.")
+        }
     }
 
     // Navigation Actions

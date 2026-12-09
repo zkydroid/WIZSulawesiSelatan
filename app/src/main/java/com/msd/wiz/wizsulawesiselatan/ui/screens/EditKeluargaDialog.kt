@@ -4,6 +4,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -14,13 +15,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.msd.wiz.wizsulawesiselatan.data.model.AmilPegawai
+import com.msd.wiz.wizsulawesiselatan.data.model.FamilyMemberItem
+import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditKeluargaDialog(
     amilProfile: AmilPegawai,
@@ -28,10 +33,14 @@ fun EditKeluargaDialog(
     onSave: (AmilPegawai) -> Unit
 ) {
     var namaIstriSuami by remember { mutableStateOf(amilProfile.keluarga.namaIstriSuami) }
-    val daftarAnakState = remember { mutableStateOf(amilProfile.keluarga.daftarAnak.toMutableList()) }
+    val familyListState = remember { mutableStateOf(amilProfile.familyMemberList.toMutableList()) }
 
-    var namaAnakInput by remember { mutableStateOf("") }
-    var umurAnakInput by remember { mutableStateOf("") }
+    var newRelationType by remember { mutableStateOf("anak") } // "istri", "suami", "anak"
+    var newMemberName by remember { mutableStateOf("") }
+    var newMemberDob by remember { mutableStateOf("") }
+    var newMemberNotes by remember { mutableStateOf("") }
+
+    var isRelationDropdownExpanded by remember { mutableStateOf(false) }
 
     Dialog(
         onDismissRequest = {},
@@ -62,7 +71,7 @@ fun EditKeluargaDialog(
                         }
                     }
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(text = "Edit Data Keluarga & Daftar Anak", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = WizPrimaryGreen)
+                    Text(text = "Edit Data Anggota Keluarga API", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = WizPrimaryGreen)
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -78,63 +87,135 @@ fun EditKeluargaDialog(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Text(text = "Daftar Anak & Usia (Tahun):", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizPrimaryGreen)
+                Text(text = "Daftar Anggota Keluarga / Anak API:", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizPrimaryGreen)
 
-                daftarAnakState.value.forEachIndexed { index, anak ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                Spacer(modifier = Modifier.height(6.dp))
+
+                familyListState.value.forEachIndexed { index, member ->
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = WizPrimaryGreen.copy(alpha = 0.06f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 3.dp)
                     ) {
-                        Text(text = "• $anak", fontSize = 12.sp, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { daftarAnakState.value.removeAt(index) }, modifier = Modifier.size(28.dp)) {
-                            Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                        Row(
+                            modifier = Modifier.padding(10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "${member.name} [${member.relationshipType.uppercase()}]",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    color = WizPrimaryGreen
+                                )
+                                val dob = member.dateOfBirth?.takeIf { it.isNotBlank() }?.let { "Tgl Lahir: $it" } ?: ""
+                                val notes = member.notes?.takeIf { it.isNotBlank() }?.let { " • $it" } ?: ""
+                                if (dob.isNotBlank() || notes.isNotBlank()) {
+                                    Text(
+                                        text = "$dob$notes",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+
+                            IconButton(
+                                onClick = { familyListState.value.removeAt(index) },
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "Hapus Anggota",
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                // Add child with Age/Umur input
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                // Add Family Member Form
+                Text(text = "+ Tambah Anggota Keluarga / Anak:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizOrangeAccent)
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ExposedDropdownMenuBox(
+                        expanded = isRelationDropdownExpanded,
+                        onExpandedChange = { isRelationDropdownExpanded = it },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        OutlinedTextField(
+                            value = newRelationType.uppercase(),
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Hubungan", fontSize = 10.sp) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isRelationDropdownExpanded) },
+                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        ExposedDropdownMenu(
+                            expanded = isRelationDropdownExpanded,
+                            onDismissRequest = { isRelationDropdownExpanded = false }
+                        ) {
+                            listOf("anak", "istri", "suami", "orangtua").forEach { rel ->
+                                DropdownMenuItem(
+                                    text = { Text(rel.uppercase(), fontSize = 11.sp) },
+                                    onClick = { newRelationType = rel; isRelationDropdownExpanded = false }
+                                )
+                            }
+                        }
+                    }
+
                     OutlinedTextField(
-                        value = namaAnakInput,
-                        onValueChange = { namaAnakInput = it },
-                        placeholder = { Text("Nama Anak", fontSize = 11.sp) },
+                        value = newMemberName,
+                        onValueChange = { newMemberName = it },
+                        label = { Text("Nama Lengkap", fontSize = 10.sp) },
                         singleLine = true,
                         modifier = Modifier.weight(1.5f),
                         shape = RoundedCornerShape(10.dp)
                     )
+                }
 
-                    OutlinedTextField(
-                        value = umurAnakInput,
-                        onValueChange = { umurAnakInput = it.filter { ch -> ch.isDigit() } },
-                        placeholder = { Text("Usia (Thn)", fontSize = 11.sp) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
-                    )
+                Spacer(modifier = Modifier.height(6.dp))
 
-                    Button(
-                        onClick = {
-                            if (namaAnakInput.isNotBlank()) {
-                                val usiaStr = if (umurAnakInput.isNotBlank()) "$umurAnakInput Thn" else "Usia tdk diisi"
-                                daftarAnakState.value.add("$namaAnakInput ($usiaStr)")
-                                namaAnakInput = ""
-                                umurAnakInput = ""
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp)
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = "Tambah", modifier = Modifier.size(16.dp))
-                        Text("Tambah", fontSize = 11.sp)
-                    }
+                OutlinedTextField(
+                    value = newMemberDob,
+                    onValueChange = { newMemberDob = it },
+                    label = { Text("Tgl Lahir (YYYY-MM-DD)", fontSize = 11.sp) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp)
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Button(
+                    onClick = {
+                        if (newMemberName.isNotBlank()) {
+                            val newItem = FamilyMemberItem(
+                                id = (familyListState.value.maxOfOrNull { it.id } ?: 0) + 1,
+                                relationshipType = newRelationType,
+                                name = newMemberName,
+                                dateOfBirth = newMemberDob.ifBlank { null },
+                                notes = null
+                            )
+                            familyListState.value.add(newItem)
+                            newMemberName = ""
+                            newMemberDob = ""
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Tambah Anggota Keluarga", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -145,8 +226,16 @@ fun EditKeluargaDialog(
                     }
                     Button(
                         onClick = {
+                            val updatedChildren = familyListState.value
+                                .filter { it.relationshipType.equals("anak", ignoreCase = true) }
+                                .map { "${it.name} (${it.dateOfBirth?.take(4) ?: ""})" }
+
                             val updated = amilProfile.copy(
-                                keluarga = amilProfile.keluarga.copy(namaIstriSuami = namaIstriSuami, daftarAnak = daftarAnakState.value)
+                                keluarga = amilProfile.keluarga.copy(
+                                    namaIstriSuami = namaIstriSuami,
+                                    daftarAnak = if (updatedChildren.isNotEmpty()) updatedChildren else amilProfile.keluarga.daftarAnak
+                                ),
+                                familyMemberList = familyListState.value
                             )
                             onSave(updated)
                         },

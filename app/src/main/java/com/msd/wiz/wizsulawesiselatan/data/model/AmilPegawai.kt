@@ -60,17 +60,57 @@ data class DataBerkasAmil(
     val tanggalSkAmanah: String = "01 Jan 2023"
 )
 
+data class AddressItem(
+    val id: Int = 0,
+    val addressType: String, // "KTP", "Domisili"
+    val address: String,
+    val postalCode: String,
+    val isPrimary: Boolean = false
+)
+
+data class FamilyMemberItem(
+    val id: Int = 0,
+    val relationshipType: String, // "istri", "suami", "anak"
+    val name: String,
+    val dateOfBirth: String? = null,
+    val notes: String? = null
+)
+
+data class EducationItem(
+    val id: Int = 0,
+    val educationLevelId: Int = 0,
+    val educationLevelName: String, // "SD", "SMP", "SMA/SMK", "S1", "S2"
+    val institutionName: String,
+    val graduationYear: Int
+)
+
+data class DocumentItem(
+    val id: Int = 0,
+    val documentTypeId: Int = 0,
+    val documentTypeName: String, // "Foto", "KTP", "Kartu Keluarga", "Ijazah"
+    val originalName: String,
+    val expiresAt: String? = null
+)
+
 data class AmilPegawai(
     val idAmil: String,
     val email: String,
     val nomorTelepon: String,
-    val geraiWiz: String, // e.g. "Gerai Pusat Makassar"
+    val geraiWiz: String, // e.g. "Gerai Pusat Makassar" or "Gerai Parepare"
     val peranJabatan: String, // e.g. "Amil Zakat Senior"
     val role: UserRole = UserRole.KOORDINATOR_PROGRAM,
+    val code: String = "amurejii",
+    val avatarUrl: String = "",
+    val startedAt: String = "2026-12-08",
+    val status: String = "active",
     val pribadi: DataPribadiAmil,
     val keluarga: DataKeluargaAmil,
     val pendidikan: DataPendidikanAmil,
-    val berkas: DataBerkasAmil
+    val berkas: DataBerkasAmil,
+    val addresses: List<AddressItem> = emptyList(),
+    val familyMemberList: List<FamilyMemberItem> = emptyList(),
+    val educationList: List<EducationItem> = emptyList(),
+    val documentList: List<DocumentItem> = emptyList()
 )
 
 val DAFTAR_GERAI_SULSEL = listOf(

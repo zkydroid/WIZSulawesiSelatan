@@ -1,29 +1,46 @@
 package com.msd.wiz.wizsulawesiselatan.data.remote.dto
 
+import com.google.gson.annotations.SerializedName
+
 data class LoginResponseDto(
-    val jsonapi: JsonApiVersion?,
+    @SerializedName("jsonapi")
+    val jsonapi: JsonApiVersion? = null,
+    @SerializedName("data")
     val data: UserData
 )
 
-data class JsonApiVersion(
-    val version: String
+data class AuthMeResponseDto(
+    @SerializedName("jsonapi")
+    val jsonapi: JsonApiVersion? = null,
+    @SerializedName("data")
+    val data: UserData
 )
 
 data class UserData(
+    @SerializedName("type")
     val type: String,
+    @SerializedName("id")
     val id: String,
+    @SerializedName("attributes")
     val attributes: UserAttributes,
-    val meta: UserMeta
+    @SerializedName("meta")
+    val meta: UserMeta? = null
 )
 
 data class UserAttributes(
+    @SerializedName("name")
     val name: String,
+    @SerializedName("email")
     val email: String,
-    val roles: List<String>?,
-    val access_scope_codes: List<String>?
+    @SerializedName("roles")
+    val roles: List<String>? = emptyList(),
+    @SerializedName("access_scope_codes")
+    val accessScopeCodes: List<String>? = emptyList()
 )
 
 data class UserMeta(
+    @SerializedName("token")
     val token: String,
-    val token_type: String
+    @SerializedName("token_type")
+    val tokenType: String
 )

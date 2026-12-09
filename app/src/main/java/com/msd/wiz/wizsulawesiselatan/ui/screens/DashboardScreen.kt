@@ -116,14 +116,20 @@ fun DashboardScreen(viewModel: WizViewModel) {
     }
 
     if (isKtaOpen) {
-        KtaDigitalDialog(
-            session = amilProfile,
-            onDismiss = { viewModel.closeKtaDialog() },
-            onDownload = {
-                viewModel.showSnackbar("KTA Digital Amil '${amilProfile.pribadi.nama}' berhasil diunduh (PNG).")
-                viewModel.closeKtaDialog()
-            }
-        )
+        val currentProfile = amilProfile
+        if (currentProfile != null) {
+            KtaDigitalDialog(
+                session = currentProfile,
+                onDismiss = { viewModel.closeKtaDialog() },
+                onDownload = {
+                    viewModel.showSnackbar("KTA Digital Amil '${currentProfile.pribadi.nama}' berhasil diunduh (PNG).")
+                    viewModel.closeKtaDialog()
+                }
+            )
+        } else {
+            viewModel.closeKtaDialog()
+            viewModel.showSnackbar("Data profil Amil belum tersedia dari server.")
+        }
     }
 
     if (isExportReportOpen) {

@@ -7,6 +7,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.HomeWork
@@ -16,14 +18,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.msd.wiz.wizsulawesiselatan.data.model.AddressItem
 import com.msd.wiz.wizsulawesiselatan.data.model.AmilPegawai
 import com.msd.wiz.wizsulawesiselatan.data.model.DAFTAR_GERAI_SULSEL
+import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,7 +46,14 @@ fun EditPribadiDialog(
     var email by remember { mutableStateOf(amilProfile.email) }
     var geraiWiz by remember { mutableStateOf(amilProfile.geraiWiz) }
 
+    val addressesState = remember { mutableStateOf(amilProfile.addresses.toMutableList()) }
+    var newAddressType by remember { mutableStateOf("Domisili") }
+    var newAddressText by remember { mutableStateOf("") }
+    var newPostalCode by remember { mutableStateOf("") }
+    var newIsPrimary by remember { mutableStateOf(false) }
+
     var isGeraiDropdownExpanded by remember { mutableStateOf(false) }
+    var isTypeDropdownExpanded by remember { mutableStateOf(false) }
     var validationError by remember { mutableStateOf<String?>(null) }
 
     Dialog(
@@ -73,7 +85,7 @@ fun EditPribadiDialog(
                         }
                     }
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(text = "Edit Data Pribadi & Kontak", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = WizPrimaryGreen)
+                    Text(text = "Edit Data Pribadi & Alamat API", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = WizPrimaryGreen)
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -112,9 +124,9 @@ fun EditPribadiDialog(
                     OutlinedTextField(
                         value = tanggalLahir,
                         onValueChange = { tanggalLahir = it },
-                        label = { Text("Tgl Lahir", fontSize = 11.sp) },
+                        label = { Text("Tgl Lahir (YYYY-MM-DD)", fontSize = 11.sp) },
                         singleLine = true,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1.2f),
                         shape = RoundedCornerShape(12.dp)
                     )
                 }
@@ -124,7 +136,7 @@ fun EditPribadiDialog(
                 OutlinedTextField(
                     value = nomorTelepon,
                     onValueChange = { nomorTelepon = it },
-                    label = { Text("Nomor WhatsApp *", fontSize = 12.sp) },
+                    label = { Text("Nomor Telepon / WhatsApp *", fontSize = 12.sp) },
                     leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     singleLine = true,
@@ -174,16 +186,137 @@ fun EditPribadiDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Addresses CRUD Section
+                Text(text = "Daftar Alamat API (KTP / Domisili):", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizPrimaryGreen)
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                addressesState.value.forEachIndexed { index, addr ->
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = WizPrimaryGreen.copy(alpha = 0.06f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 3.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                val tagPrimary = if (addr.isPrimary) " (Utama)" else ""
+                                Text(
+                                    text = "${addr.addressType}$tagPrimary",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    color = WizPrimaryGreen
+                                )
+                                Text(
+                                    text = "${addr.address} ${if (addr.postalCode.isNotBlank()) "(${addr.postalCode})" else ""}",
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            IconButton(
+                                onClick = { addressesState.value.removeAt(index) },
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "Hapus Alamat",
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Add Address Subform
+                Text(text = "+ Tambah Alamat Baru:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizOrangeAccent)
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ExposedDropdownMenuBox(
+                        expanded = isTypeDropdownExpanded,
+                        onExpandedChange = { isTypeDropdownExpanded = it },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        OutlinedTextField(
+                            value = newAddressType,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Tipe", fontSize = 10.sp) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isTypeDropdownExpanded) },
+                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        ExposedDropdownMenu(
+                            expanded = isTypeDropdownExpanded,
+                            onDismissRequest = { isTypeDropdownExpanded = false }
+                        ) {
+                            listOf("KTP", "Domisili", "Kantor").forEach { t ->
+                                DropdownMenuItem(
+                                    text = { Text(t, fontSize = 11.sp) },
+                                    onClick = { newAddressType = t; isTypeDropdownExpanded = false }
+                                )
+                            }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = newPostalCode,
+                        onValueChange = { newPostalCode = it },
+                        label = { Text("Kode Pos", fontSize = 10.sp) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
 
                 OutlinedTextField(
-                    value = alamat,
-                    onValueChange = { alamat = it },
-                    label = { Text("Alamat Domisili", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.Home, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                    value = newAddressText,
+                    onValueChange = { newAddressText = it },
+                    label = { Text("Jalan / Kelurahan / Kecamatan", fontSize = 11.sp) },
+                    singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(10.dp)
                 )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Button(
+                    onClick = {
+                        if (newAddressText.isNotBlank()) {
+                            val newAddr = AddressItem(
+                                id = (addressesState.value.maxOfOrNull { it.id } ?: 0) + 1,
+                                addressType = newAddressType,
+                                address = newAddressText,
+                                postalCode = newPostalCode,
+                                isPrimary = addressesState.value.isEmpty()
+                            )
+                            addressesState.value.add(newAddr)
+                            newAddressText = ""
+                            newPostalCode = ""
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Tambah Alamat Ke Daftar", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
 
                 Spacer(modifier = Modifier.height(18.dp))
 
@@ -201,7 +334,13 @@ fun EditPribadiDialog(
                                 nomorTelepon = nomorTelepon,
                                 email = email,
                                 geraiWiz = geraiWiz,
-                                pribadi = amilProfile.pribadi.copy(nama = nama, tempatLahir = tempatLahir, tanggalLahir = tanggalLahir, alamat = alamat)
+                                pribadi = amilProfile.pribadi.copy(
+                                    nama = nama,
+                                    tempatLahir = tempatLahir,
+                                    tanggalLahir = tanggalLahir,
+                                    alamat = addressesState.value.firstOrNull { it.isPrimary }?.address ?: alamat
+                                ),
+                                addresses = addressesState.value
                             )
                             onSave(updated)
                         },

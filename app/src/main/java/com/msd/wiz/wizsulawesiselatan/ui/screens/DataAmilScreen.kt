@@ -94,7 +94,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
     val allGeraiOptions = remember { listOf("Semua 21 Gerai Sulsel") + DAFTAR_GERAI_SULSEL }
 
     val amilProfile by viewModel.amilProfile.collectAsState()
-    val isPusatExecutive = amilProfile.role == UserRole.KETUA_PUSAT
+    val isPusatExecutive = amilProfile?.role == UserRole.KETUA_PUSAT
 
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
@@ -174,7 +174,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = amilProfile.geraiWiz,
+                                        text = amilProfile?.geraiWiz ?: "WIZ Sulawesi Selatan",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White
