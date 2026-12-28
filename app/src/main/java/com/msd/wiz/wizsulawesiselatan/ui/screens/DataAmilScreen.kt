@@ -352,7 +352,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                 onClick = { viewModel.openAddDonaturDialog() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 20.dp, bottom = bottomNavHeight + 20.dp),
+                    .padding(end = 20.dp, bottom = bottomNavHeight + 8.dp),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
@@ -370,7 +370,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                 onClick = { viewModel.openAddMuzakkiDialog() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 20.dp, bottom = bottomNavHeight + 20.dp),
+                    .padding(end = 20.dp, bottom = bottomNavHeight + 8.dp),
                 containerColor = MaterialTheme.colorScheme.secondary,
                 contentColor = MaterialTheme.colorScheme.onSecondary
             ) {
@@ -388,7 +388,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                 onClick = { viewModel.openAddMustahikDialog() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 20.dp, bottom = bottomNavHeight + 20.dp),
+                    .padding(end = 20.dp, bottom = bottomNavHeight + 8.dp),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {

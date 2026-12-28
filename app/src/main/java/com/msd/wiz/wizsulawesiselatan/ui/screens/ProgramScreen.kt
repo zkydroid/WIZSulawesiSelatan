@@ -274,7 +274,7 @@ fun ProgramScreen(viewModel: WizViewModel) {
                         onClick = { viewModel.openAjukanProgramDialog() },
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(end = 20.dp, bottom = bottomNavHeight + 20.dp),
+                            .padding(end = 20.dp, bottom = bottomNavHeight + 8.dp),
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ) {
