@@ -105,7 +105,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
-            contentPadding = PaddingValues(bottom = bottomNavHeight + 24.dp),
+            contentPadding = PaddingValues(bottom = bottomNavHeight + 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // Header Bar Filter Gerai WIZ (21 Gerai di Sulsel)
@@ -271,44 +271,6 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                 }
             }
 
-            // Action Button Item right in the list header
-            item {
-                val btnText: String
-                val btnColor: Color
-                val btnAction: () -> Unit
-                when (selectedSubTab) {
-                    AmilSubTab.DONATUR -> {
-                        btnText = "+ Tambah Donatur Baru"
-                        btnColor = MaterialTheme.colorScheme.primary
-                        btnAction = { viewModel.openAddDonaturDialog() }
-                    }
-                    AmilSubTab.MUZAKKI -> {
-                        btnText = "+ Catat Transaksi Zakat"
-                        btnColor = MaterialTheme.colorScheme.secondary
-                        btnAction = { viewModel.openAddMuzakkiDialog() }
-                    }
-                    AmilSubTab.MUSTAHIK -> {
-                        btnText = "+ Tambah Data Mustahik"
-                        btnColor = MaterialTheme.colorScheme.primary
-                        btnAction = { viewModel.openAddMustahikDialog() }
-                    }
-                }
-
-                Button(
-                    onClick = btnAction,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 2.dp)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = btnColor)
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(btnText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                }
-            }
-
             // Card Items Listing
             when (selectedSubTab) {
                 AmilSubTab.DONATUR -> {
@@ -380,6 +342,63 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                             )
                         }
                     }
+                }
+            }
+        }
+
+        // Floating Action Buttons
+        if (selectedSubTab == AmilSubTab.DONATUR) {
+            FloatingActionButton(
+                onClick = { viewModel.openAddDonaturDialog() },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 20.dp, bottom = bottomNavHeight + 6.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Tambah")
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Donatur", fontWeight = FontWeight.Bold)
+                }
+            }
+        } else if (selectedSubTab == AmilSubTab.MUZAKKI) {
+            FloatingActionButton(
+                onClick = { viewModel.openAddMuzakkiDialog() },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 20.dp, bottom = bottomNavHeight + 6.dp),
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Catat Zakat")
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Catat Zakat", fontWeight = FontWeight.Bold)
+                }
+            }
+        } else if (selectedSubTab == AmilSubTab.MUSTAHIK) {
+            FloatingActionButton(
+                onClick = { viewModel.openAddMustahikDialog() },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 20.dp, bottom = bottomNavHeight + 6.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Daftar Mustahik")
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Mustahik Baru", fontWeight = FontWeight.Bold)
                 }
             }
         }
