@@ -103,15 +103,16 @@ fun WizBottomNav(
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        // Transparent background: only the border and the selected indicator
-        // remain visible over the Scaffold/page background behind it.
+        // Floating solid surface background with high shadow elevation
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            color = Color.Transparent,
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 8.dp,
+            shadowElevation = 14.dp,
             shape = RoundedCornerShape(28.dp),
             border = BorderStroke(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
             )
         ) {
             Row(
