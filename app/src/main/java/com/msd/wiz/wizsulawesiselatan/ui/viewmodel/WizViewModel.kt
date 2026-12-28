@@ -72,6 +72,16 @@ class WizViewModel(
     private val _amilProfile = MutableStateFlow<AmilPegawai?>(null)
     val amilProfile: StateFlow<AmilPegawai?> = _amilProfile.asStateFlow()
 
+    // Bottom Nav Visibility State (Scroll-Aware Show/Hide)
+    private val _isBottomNavVisible = MutableStateFlow(true)
+    val isBottomNavVisible: StateFlow<Boolean> = _isBottomNavVisible.asStateFlow()
+
+    fun setBottomNavVisible(visible: Boolean) {
+        if (_isBottomNavVisible.value != visible) {
+            _isBottomNavVisible.value = visible
+        }
+    }
+
     // Navigation State
     private val _selectedTab = MutableStateFlow(MainTab.DATA_AMIL)
     val selectedTab: StateFlow<MainTab> = _selectedTab.asStateFlow()

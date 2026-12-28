@@ -29,6 +29,7 @@ fun DashboardScreen(viewModel: WizViewModel) {
     val isThemeOpen by viewModel.isThemeDialogOpen.collectAsState()
     val themeMode by viewModel.themeMode.collectAsState()
     val amilProfile by viewModel.amilProfile.collectAsState()
+    val isBottomNavVisible by viewModel.isBottomNavVisible.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -67,13 +68,10 @@ fun DashboardScreen(viewModel: WizViewModel) {
             )
         },
         bottomBar = {
-            Box(
-                modifier = Modifier.onGloballyPositioned { coordinates ->
-                    val measuredHeight = coordinates.size.height.dp
-                    if (measuredHeight != bottomNavHeight) {
-                        bottomNavHeight = measuredHeight
-                    }
-                }
+            AnimatedVisibility(
+                visible = isBottomNavVisible,
+                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
             ) {
                 WizBottomNav(
                     selectedTab = selectedTab,

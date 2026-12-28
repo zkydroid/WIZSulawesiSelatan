@@ -46,6 +46,10 @@ import com.msd.wiz.wizsulawesiselatan.data.model.Program
 import com.msd.wiz.wizsulawesiselatan.data.model.ProgramProposal
 import com.msd.wiz.wizsulawesiselatan.data.model.StatusPengajuanProgram
 import com.msd.wiz.wizsulawesiselatan.data.model.UserRole
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.msd.wiz.wizsulawesiselatan.ui.components.LocalBottomNavHeight
 import com.msd.wiz.wizsulawesiselatan.ui.components.wizSmoothItemEntrance
@@ -68,7 +72,27 @@ fun ProgramScreen(viewModel: WizViewModel) {
     val amilProfile by viewModel.amilProfile.collectAsState()
 
     var activeProgramTab by remember { mutableStateOf(0) } // 0: Program Aktif, 1: List Pengajuan Program
-    val bottomNavHeight = LocalBottomNavHeight.current
+    val isBottomNavVisible by viewModel.isBottomNavVisible.collectAsState()
+
+    val lazyListState0 = rememberLazyListState()
+    val lazyListState1 = rememberLazyListState()
+    val currentListState = if (activeProgramTab == 0) lazyListState0 else lazyListState1
+
+    var previousIndex by remember { mutableIntStateOf(0) }
+    var previousScrollOffset by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(currentListState.firstVisibleItemIndex, currentListState.firstVisibleItemScrollOffset) {
+        val currentIndex = currentListState.firstVisibleItemIndex
+        val currentOffset = currentListState.firstVisibleItemScrollOffset
+
+        if (currentIndex > previousIndex || (currentIndex == previousIndex && currentOffset > previousScrollOffset + 12)) {
+            viewModel.setBottomNavVisible(false)
+        } else if (currentIndex < previousIndex || (currentIndex == previousIndex && currentOffset < previousScrollOffset - 12) || currentIndex == 0) {
+            viewModel.setBottomNavVisible(true)
+        }
+        previousIndex = currentIndex
+        previousScrollOffset = currentOffset
+    }
 
     val currencyFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
     val featuredProgram = remember(programList) { programList.firstOrNull { it.isFeatured } }
@@ -155,8 +179,9 @@ fun ProgramScreen(viewModel: WizViewModel) {
             if (targetTab == 0) {
                 // Program Aktif Publik
                 LazyColumn(
+                    state = lazyListState0,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = bottomNavHeight + 16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 92.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
@@ -224,8 +249,9 @@ fun ProgramScreen(viewModel: WizViewModel) {
                 // List Pengajuan Program (Clean Summary Card -> Click opens Timeline Screen)
                 Box(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(
+                        state = lazyListState1,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = bottomNavHeight + 24.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 92.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         item {
@@ -269,22 +295,34 @@ fun ProgramScreen(viewModel: WizViewModel) {
                         }
                     }
 
+                    val fabBottomPadding by animateDpAsState(
+                        targetValue = if (isBottomNavVisible) 88.dp else 16.dp,
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                        label = "FabBottomPaddingProg"
+                    )
+
                     // Floating Action Button at Bottom-Right Corner
-                    FloatingActionButton(
-                        onClick = { viewModel.openAjukanProgramDialog() },
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = isBottomNavVisible,
+                        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(end = 20.dp, bottom = bottomNavHeight + 8.dp),
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                            .padding(end = 16.dp, bottom = fabBottomPadding)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        FloatingActionButton(
+                            onClick = { viewModel.openAjukanProgramDialog() },
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = "Ajukan")
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Ajukan Program", fontWeight = FontWeight.Bold)
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = "Ajukan")
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Ajukan Program", fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }

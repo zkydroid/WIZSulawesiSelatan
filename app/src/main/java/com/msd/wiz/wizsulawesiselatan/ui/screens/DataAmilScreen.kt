@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.*
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,6 +13,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -100,12 +103,32 @@ fun DataAmilScreen(viewModel: WizViewModel) {
     val amilProfile by viewModel.amilProfile.collectAsState()
     val isPusatExecutive = amilProfile?.role == UserRole.KETUA_PUSAT
 
+    val isBottomNavVisible by viewModel.isBottomNavVisible.collectAsState()
+    val lazyListState = rememberLazyListState()
+
+    var previousIndex by remember { mutableIntStateOf(0) }
+    var previousScrollOffset by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(lazyListState.firstVisibleItemIndex, lazyListState.firstVisibleItemScrollOffset) {
+        val currentIndex = lazyListState.firstVisibleItemIndex
+        val currentOffset = lazyListState.firstVisibleItemScrollOffset
+
+        if (currentIndex > previousIndex || (currentIndex == previousIndex && currentOffset > previousScrollOffset + 12)) {
+            viewModel.setBottomNavVisible(false)
+        } else if (currentIndex < previousIndex || (currentIndex == previousIndex && currentOffset < previousScrollOffset - 12) || currentIndex == 0) {
+            viewModel.setBottomNavVisible(true)
+        }
+        previousIndex = currentIndex
+        previousScrollOffset = currentOffset
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
+            state = lazyListState,
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
-            contentPadding = PaddingValues(bottom = bottomNavHeight + 16.dp),
+            contentPadding = PaddingValues(bottom = 92.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // Header Bar Filter Gerai WIZ (21 Gerai di Sulsel)
@@ -346,59 +369,69 @@ fun DataAmilScreen(viewModel: WizViewModel) {
             }
         }
 
-        // Floating Action Buttons
-        if (selectedSubTab == AmilSubTab.DONATUR) {
-            FloatingActionButton(
-                onClick = { viewModel.openAddDonaturDialog() },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 20.dp, bottom = bottomNavHeight + 6.dp),
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = "Tambah")
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Donatur", fontWeight = FontWeight.Bold)
+        // Animated Floating Action Button
+        val fabBottomPadding by animateDpAsState(
+            targetValue = if (isBottomNavVisible) 88.dp else 16.dp,
+            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+            label = "FabBottomPadding"
+        )
+
+        AnimatedVisibility(
+            visible = isBottomNavVisible,
+            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = fabBottomPadding)
+        ) {
+            when (selectedSubTab) {
+                AmilSubTab.DONATUR -> {
+                    FloatingActionButton(
+                        onClick = { viewModel.openAddDonaturDialog() },
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = "Tambah")
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Donatur", fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
-            }
-        } else if (selectedSubTab == AmilSubTab.MUZAKKI) {
-            FloatingActionButton(
-                onClick = { viewModel.openAddMuzakkiDialog() },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 20.dp, bottom = bottomNavHeight + 6.dp),
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onSecondary
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = "Catat Zakat")
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Catat Zakat", fontWeight = FontWeight.Bold)
+                AmilSubTab.MUZAKKI -> {
+                    FloatingActionButton(
+                        onClick = { viewModel.openAddMuzakkiDialog() },
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = "Catat Zakat")
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Catat Zakat", fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
-            }
-        } else if (selectedSubTab == AmilSubTab.MUSTAHIK) {
-            FloatingActionButton(
-                onClick = { viewModel.openAddMustahikDialog() },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 20.dp, bottom = bottomNavHeight + 6.dp),
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = "Daftar Mustahik")
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Mustahik Baru", fontWeight = FontWeight.Bold)
+                AmilSubTab.MUSTAHIK -> {
+                    FloatingActionButton(
+                        onClick = { viewModel.openAddMustahikDialog() },
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = "Daftar Mustahik")
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Mustahik Baru", fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
         }
