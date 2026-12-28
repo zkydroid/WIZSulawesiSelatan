@@ -25,7 +25,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -34,7 +33,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.msd.wiz.wizsulawesiselatan.data.model.AmilPegawai
 import com.msd.wiz.wizsulawesiselatan.data.model.DAFTAR_GERAI_SULSEL
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,7 +78,7 @@ fun EditAmilProfileDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.9f)
-                .border(width = 1.dp, color = WizPrimaryGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(24.dp)),
+                .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(24.dp)),
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 16.dp
@@ -96,14 +94,14 @@ fun EditAmilProfileDialog(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = WizPrimaryGreen.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.size(38.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = null,
-                                tint = WizPrimaryGreen,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -115,7 +113,7 @@ fun EditAmilProfileDialog(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
-                            color = WizPrimaryGreen
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "Perbarui informasi pribadi, keluarga, pendidikan, & dokumen berkas",
@@ -157,7 +155,7 @@ fun EditAmilProfileDialog(
                             value = nama,
                             onValueChange = { nama = it; validationError = null },
                             label = { Text("Nama Lengkap Amil *", fontSize = 12.sp) },
-                            leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                            leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp)
@@ -190,7 +188,7 @@ fun EditAmilProfileDialog(
                             value = nomorTelepon,
                             onValueChange = { nomorTelepon = it },
                             label = { Text("Nomor WhatsApp *", fontSize = 12.sp) },
-                            leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                            leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
@@ -203,7 +201,7 @@ fun EditAmilProfileDialog(
                             value = email,
                             onValueChange = { email = it },
                             label = { Text("Email Resmi WIZ *", fontSize = 12.sp) },
-                            leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                            leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
@@ -221,7 +219,7 @@ fun EditAmilProfileDialog(
                                 onValueChange = {},
                                 readOnly = true,
                                 label = { Text("Gerai WIZ Penugasan *", fontSize = 12.sp) },
-                                leadingIcon = { Icon(Icons.Default.HomeWork, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                                leadingIcon = { Icon(Icons.Default.HomeWork, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isGeraiDropdownExpanded) },
                                 modifier = Modifier
                                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -251,7 +249,7 @@ fun EditAmilProfileDialog(
                             value = alamat,
                             onValueChange = { alamat = it },
                             label = { Text("Alamat Domisili", fontSize = 12.sp) },
-                            leadingIcon = { Icon(Icons.Default.Home, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                            leadingIcon = { Icon(Icons.Default.Home, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp)
                         )
@@ -270,7 +268,7 @@ fun EditAmilProfileDialog(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        Text(text = "Daftar Anak (Pendidikan SD s/d Terakhir):", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizPrimaryGreen)
+                        Text(text = "Daftar Anak (Pendidikan SD s/d Terakhir):", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
 
                         // List existing children with delete option
                         daftarAnakState.value.forEachIndexed { index, anak ->
@@ -347,7 +345,7 @@ fun EditAmilProfileDialog(
                                         anakBaruInput = ""
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                                 shape = RoundedCornerShape(10.dp),
                                 contentPadding = PaddingValues(horizontal = 8.dp)
                             ) {
@@ -394,7 +392,7 @@ fun EditAmilProfileDialog(
                         // Upload Ijazah Last file
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = WizPrimaryGreen.copy(alpha = 0.08f),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -403,10 +401,10 @@ fun EditAmilProfileDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                    Icon(Icons.Default.Description, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.Description, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Column {
-                                        Text("Ijazah Terakhir", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizPrimaryGreen)
+                                        Text("Ijazah Terakhir", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                                         Text("Status: $fotoIjazahStatus", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
@@ -427,7 +425,7 @@ fun EditAmilProfileDialog(
                         // KTP Upload Card
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = WizPrimaryGreen.copy(alpha = 0.08f),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -436,10 +434,10 @@ fun EditAmilProfileDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                    Icon(Icons.Default.AttachFile, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.AttachFile, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Column {
-                                        Text("Berkas KTP Amil", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizPrimaryGreen)
+                                        Text("Berkas KTP Amil", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                                         Text("Status: $fotoKtpStatus", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
@@ -459,7 +457,7 @@ fun EditAmilProfileDialog(
                         // KK Upload Card
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = WizPrimaryGreen.copy(alpha = 0.08f),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -468,10 +466,10 @@ fun EditAmilProfileDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                    Icon(Icons.Default.AttachFile, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.AttachFile, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Column {
-                                        Text("Berkas Kartu Keluarga (KK)", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizPrimaryGreen)
+                                        Text("Berkas Kartu Keluarga (KK)", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                                         Text("Status: $fotoKkStatus", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
@@ -539,7 +537,7 @@ fun EditAmilProfileDialog(
                             onSave(updatedProfile)
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text("Simpan", fontWeight = FontWeight.Bold)
@@ -561,13 +559,13 @@ private fun ProfileSectionCard(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 2.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, WizPrimaryGreen.copy(alpha = 0.15f))
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(imageVector = icon, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp))
+                Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(text = title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = WizPrimaryGreen)
+                Text(text = title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(modifier = Modifier.height(10.dp))
             content()

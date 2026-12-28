@@ -15,7 +15,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -24,8 +23,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.msd.wiz.wizsulawesiselatan.data.model.Muzakki
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -61,7 +58,7 @@ fun MuzakkiDetailSheet(
                     Icon(
                         imageVector = Icons.Default.ReceiptLong,
                         contentDescription = null,
-                        tint = WizPrimaryGreen,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -69,7 +66,7 @@ fun MuzakkiDetailSheet(
                         text = "Kuitansi Zakat Digital",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = WizPrimaryGreen
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -81,11 +78,11 @@ fun MuzakkiDetailSheet(
                         .fillMaxWidth()
                         .border(
                             width = 2.dp,
-                            color = WizPrimaryGreen.copy(alpha = 0.3f),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
                             shape = RoundedCornerShape(16.dp)
                         )
                         .background(
-                            color = WizPrimaryGreen.copy(alpha = 0.04f),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                             shape = RoundedCornerShape(16.dp)
                         )
                         .padding(16.dp)
@@ -95,7 +92,7 @@ fun MuzakkiDetailSheet(
                             text = "WAHDAH INSPIRASI ZAKAT",
                             fontWeight = FontWeight.Black,
                             fontSize = 14.sp,
-                            color = WizPrimaryGreen,
+                            color = MaterialTheme.colorScheme.onSurface,
                             letterSpacing = 1.5.sp
                         )
                         Text(
@@ -106,7 +103,7 @@ fun MuzakkiDetailSheet(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        Divider(color = WizPrimaryGreen.copy(alpha = 0.2f))
+                        Divider(color = MaterialTheme.colorScheme.outlineVariant)
 
                         Spacer(modifier = Modifier.height(12.dp))
 
@@ -119,7 +116,7 @@ fun MuzakkiDetailSheet(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        Divider(color = WizPrimaryGreen.copy(alpha = 0.2f))
+                        Divider(color = MaterialTheme.colorScheme.outlineVariant)
 
                         Spacer(modifier = Modifier.height(12.dp))
 
@@ -127,13 +124,13 @@ fun MuzakkiDetailSheet(
                             text = "JUMLAH ZAKAT DITERIMA",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WizOrangeAccent
+                            color = MaterialTheme.colorScheme.secondary
                         )
                         Text(
                             text = currencyFormat.format(muzakki.nominal),
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Black,
-                            color = WizPrimaryGreen,
+                            color = MaterialTheme.colorScheme.primary,
                             fontFamily = FontFamily.SansSerif
                         )
 
@@ -143,7 +140,7 @@ fun MuzakkiDetailSheet(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .background(
-                                    WizPrimaryGreen.copy(alpha = 0.15f),
+                                    MaterialTheme.colorScheme.primaryContainer,
                                     RoundedCornerShape(8.dp)
                                 )
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -151,7 +148,7 @@ fun MuzakkiDetailSheet(
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = null,
-                                tint = WizPrimaryGreen,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
@@ -159,7 +156,7 @@ fun MuzakkiDetailSheet(
                                 text = "Status: ${muzakki.statusVerifikasi} Amil",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = WizPrimaryGreen
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
 
@@ -193,7 +190,7 @@ fun MuzakkiDetailSheet(
                     Button(
                         onClick = { onShareKuitansi(muzakki) },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))

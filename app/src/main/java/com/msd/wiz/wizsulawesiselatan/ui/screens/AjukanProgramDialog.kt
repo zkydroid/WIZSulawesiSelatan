@@ -19,7 +19,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,8 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,7 +55,7 @@ fun AjukanProgramDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .border(width = 1.dp, color = WizPrimaryGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(24.dp)),
+                .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(24.dp)),
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 16.dp
@@ -74,11 +71,11 @@ fun AjukanProgramDialog(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = WizPrimaryGreen.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.size(36.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.NoteAdd, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.NoteAdd, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         }
                     }
                     Spacer(modifier = Modifier.width(10.dp))
@@ -88,7 +85,7 @@ fun AjukanProgramDialog(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
-                            color = WizPrimaryGreen
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "Oleh $namaAmil ($geraiAmil)",
@@ -126,7 +123,7 @@ fun AjukanProgramDialog(
                     },
                     label = { Text("Nama Kegiatan / Program", fontSize = 12.sp) },
                     placeholder = { Text("Cth: Pelatihan Beasiswa & Modal Usaha...", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.Description, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Description, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     modifier = Modifier.fillMaxWidth(),
@@ -142,7 +139,7 @@ fun AjukanProgramDialog(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Jenis Kegiatan", fontSize = 12.sp) },
-                        leadingIcon = { Icon(Icons.Default.Category, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                        leadingIcon = { Icon(Icons.Default.Category, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             IconButton(onClick = { isJenisDropdownExpanded = true }) {
                                 Icon(Icons.Default.Category, contentDescription = "Pilih", modifier = Modifier.size(18.dp))
@@ -180,7 +177,7 @@ fun AjukanProgramDialog(
                         validationError = null
                     },
                     label = { Text("Target Anggaran / Dana (Rp)", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                     modifier = Modifier.fillMaxWidth(),
@@ -197,7 +194,7 @@ fun AjukanProgramDialog(
                         validationError = null
                     },
                     label = { Text("Lokasi Implementation / Target Wilayah", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.LocationOn, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     modifier = Modifier.fillMaxWidth(),
@@ -223,7 +220,7 @@ fun AjukanProgramDialog(
                 // Upload Surat / File Proposal Document Simulation
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = WizPrimaryGreen.copy(alpha = 0.08f),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -234,14 +231,14 @@ fun AjukanProgramDialog(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Icon(Icons.Default.AttachFile, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.AttachFile, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
                                 Text(
                                     text = if (namaFileProposal.isBlank()) "Unggah Surat Proposal Resmi" else namaFileProposal,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
-                                    color = WizPrimaryGreen
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = "Format PDF/DOCX (Maks 10 MB)",
@@ -255,7 +252,7 @@ fun AjukanProgramDialog(
                             onClick = {
                                 namaFileProposal = "SURAT-PROPOSAL-${jenisKegiatan.uppercase()}-2026.pdf"
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = WizOrangeAccent),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                         ) {
@@ -303,7 +300,7 @@ fun AjukanProgramDialog(
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Text("Kirim Pengajuan", fontWeight = FontWeight.Bold, fontSize = 12.sp)

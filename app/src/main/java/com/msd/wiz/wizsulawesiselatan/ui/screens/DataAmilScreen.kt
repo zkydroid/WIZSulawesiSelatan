@@ -52,8 +52,9 @@ import com.msd.wiz.wizsulawesiselatan.data.model.DAFTAR_GERAI_SULSEL
 import com.msd.wiz.wizsulawesiselatan.data.model.Donatur
 import com.msd.wiz.wizsulawesiselatan.data.model.Mustahik
 import com.msd.wiz.wizsulawesiselatan.data.model.Muzakki
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.msd.wiz.wizsulawesiselatan.ui.components.LocalBottomNavHeight
+import com.msd.wiz.wizsulawesiselatan.ui.components.wizSmoothItemEntrance
 import com.msd.wiz.wizsulawesiselatan.ui.viewmodel.AmilSubTab
 import com.msd.wiz.wizsulawesiselatan.ui.viewmodel.WizViewModel
 import java.text.NumberFormat
@@ -69,6 +70,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
     val donaturList by viewModel.filteredDonaturList.collectAsState()
     val donaturSearch by viewModel.donaturSearchQuery.collectAsState()
     val donaturCategory by viewModel.donaturCategoryFilter.collectAsState()
+    val donaturTypes by viewModel.donaturTypeList.collectAsState()
 
     val muzakkiList by viewModel.filteredMuzakkiList.collectAsState()
     val muzakkiSearch by viewModel.muzakkiSearchQuery.collectAsState()
@@ -77,6 +79,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
     val mustahikList by viewModel.filteredMustahikList.collectAsState()
     val mustahikSearch by viewModel.mustahikSearchQuery.collectAsState()
     val mustahikAsnaf by viewModel.mustahikAsnafFilter.collectAsState()
+    val asnafCategories by viewModel.asnafCategoryList.collectAsState()
 
     val isAddEditDonaturOpen by viewModel.isAddEditDonaturDialogOpen.collectAsState()
     val isAddMuzakkiOpen by viewModel.isAddMuzakkiDialogOpen.collectAsState()
@@ -89,6 +92,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
     val selectedMustahikDetail by viewModel.selectedMustahikDetail.collectAsState()
 
     var isGeraiDropdownExpanded by remember { mutableStateOf(false) }
+    val bottomNavHeight = LocalBottomNavHeight.current
 
     val currencyFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
     val allGeraiOptions = remember { listOf("Semua 21 Gerai Sulsel") + DAFTAR_GERAI_SULSEL }
@@ -101,14 +105,14 @@ fun DataAmilScreen(viewModel: WizViewModel) {
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
-            contentPadding = PaddingValues(bottom = 80.dp),
+            contentPadding = PaddingValues(bottom = bottomNavHeight + 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // Header Bar Filter Gerai WIZ (21 Gerai di Sulsel)
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = WizPrimaryGreen.copy(alpha = 0.08f)
+                    color = MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
                     Row(
                         modifier = Modifier
@@ -118,13 +122,13 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.HomeWork, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.HomeWork, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Wilayah Gerai:",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = WizPrimaryGreen
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
 
@@ -136,8 +140,8 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                                     label = { Text(selectedGeraiFilter, fontSize = 11.sp, fontWeight = FontWeight.Bold) },
                                     leadingIcon = { Icon(Icons.Default.FilterList, contentDescription = null, modifier = Modifier.size(14.dp)) },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = WizOrangeAccent,
-                                        selectedLabelColor = Color.White
+                                        selectedContainerColor = MaterialTheme.colorScheme.secondary,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onSecondary
                                     )
                                 )
 
@@ -160,7 +164,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                             // Fixed Static Label for Non-Executive Amil (Locked to Gerai)
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = WizOrangeAccent
+                                color = MaterialTheme.colorScheme.secondary
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -169,7 +173,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                                     Icon(
                                         imageVector = Icons.Default.Lock,
                                         contentDescription = "Terkunci",
-                                        tint = Color.White,
+                                        tint = MaterialTheme.colorScheme.onSecondary,
                                         modifier = Modifier.size(13.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -177,7 +181,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                                         text = amilProfile?.geraiWiz ?: "WIZ Sulawesi Selatan",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onSecondary
                                     )
                                 }
                             }
@@ -203,7 +207,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 2.dp)
                         .background(
-                            color = WizPrimaryGreen.copy(alpha = 0.08f),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
                             shape = RoundedCornerShape(14.dp)
                         )
                         .padding(4.dp),
@@ -241,7 +245,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                     AmilSubTab.DONATUR -> SearchAndFilterBar(
                         query = donaturSearch,
                         placeholder = "Cari Donatur / Telepon / Email...",
-                        categories = listOf("Semua", "Individu", "Korporat", "Komunitas"),
+                        categories = donaturTypes,
                         selectedCategory = donaturCategory,
                         onQueryChange = { viewModel.setDonaturSearchQuery(it) },
                         onCategorySelect = { viewModel.setDonaturCategoryFilter(it) }
@@ -259,7 +263,7 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                     AmilSubTab.MUSTAHIK -> SearchAndFilterBar(
                         query = mustahikSearch,
                         placeholder = "Cari Mustahik / Kota / Alamat...",
-                        categories = listOf("Semua", "Fakir", "Miskin", "Fisabilillah", "Gharim"),
+                        categories = asnafCategories,
                         selectedCategory = mustahikAsnaf,
                         onQueryChange = { viewModel.setMustahikSearchQuery(it) },
                         onCategorySelect = { viewModel.setMustahikAsnafFilter(it) }
@@ -270,34 +274,73 @@ fun DataAmilScreen(viewModel: WizViewModel) {
             // Card Items Listing
             when (selectedSubTab) {
                 AmilSubTab.DONATUR -> {
-                    items(donaturList, key = { it.id }) { donatur ->
-                        DonaturCard(
-                            donatur = donatur,
-                            currencyFormat = currencyFormat,
-                            onEdit = { viewModel.openEditDonaturDialog(donatur) },
-                            onDelete = { viewModel.confirmDeleteDonatur(donatur.id) },
-                            onContact = { viewModel.showSnackbar("Menghubungi Donatur ${donatur.nama} via WhatsApp...") }
-                        )
+                    if (donaturList.isEmpty()) {
+                        item {
+                            Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                                Text("Belum ada data donatur untuk wilayah/filter ini.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                    itemsIndexed(donaturList, key = { _, it -> it.id }) { index, donatur ->
+                        Box(
+                            modifier = Modifier
+                                .animateItem()
+                                .wizSmoothItemEntrance(index = index)
+                        ) {
+                            DonaturCard(
+                                donatur = donatur,
+                                currencyFormat = currencyFormat,
+                                onEdit = { viewModel.openEditDonaturDialog(donatur) },
+                                onDelete = { viewModel.confirmDeleteDonatur(donatur.id) },
+                                onContact = { viewModel.showSnackbar("Menghubungi Donatur ${donatur.nama} via WhatsApp...") }
+                            )
+                        }
                     }
                 }
 
                 AmilSubTab.MUZAKKI -> {
-                    items(muzakkiList, key = { it.id }) { mzk ->
-                        MuzakkiCard(
-                            muzakki = mzk,
-                            currencyFormat = currencyFormat,
-                            onClick = { viewModel.openMuzakkiDetail(mzk) }
-                        )
+                    if (muzakkiList.isEmpty()) {
+                        item {
+                            Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                                Text("Belum ada data muzakki untuk wilayah/filter ini.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                    itemsIndexed(muzakkiList, key = { _, it -> it.id }) { index, mzk ->
+                        Box(
+                            modifier = Modifier
+                                .animateItem()
+                                .wizSmoothItemEntrance(index = index)
+                        ) {
+                            MuzakkiCard(
+                                muzakki = mzk,
+                                currencyFormat = currencyFormat,
+                                onClick = { viewModel.openMuzakkiDetail(mzk) }
+                            )
+                        }
                     }
                 }
 
                 AmilSubTab.MUSTAHIK -> {
-                    items(mustahikList, key = { it.id }) { mst ->
-                        MustahikCard(
-                            mustahik = mst,
-                            currencyFormat = currencyFormat,
-                            onClick = { viewModel.openMustahikDetail(mst) }
-                        )
+                    if (mustahikList.isEmpty()) {
+                        item {
+                            Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                                Text("Belum ada data mustahik untuk wilayah/filter ini.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                    itemsIndexed(mustahikList, key = { _, it -> it.id }) { index, mst ->
+                        Box(
+                            modifier = Modifier
+                                .animateItem()
+                                .wizSmoothItemEntrance(index = index)
+                        ) {
+                            MustahikCard(
+                                mustahik = mst,
+                                currencyFormat = currencyFormat,
+                                onClick = { viewModel.openMustahikDetail(mst) }
+                            )
+                        }
                     }
                 }
             }
@@ -309,9 +352,9 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                 onClick = { viewModel.openAddDonaturDialog() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(20.dp),
-                containerColor = WizPrimaryGreen,
-                contentColor = Color.White
+                    .padding(end = 20.dp, bottom = bottomNavHeight + 20.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp),
@@ -327,9 +370,9 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                 onClick = { viewModel.openAddMuzakkiDialog() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(20.dp),
-                containerColor = WizOrangeAccent,
-                contentColor = Color.White
+                    .padding(end = 20.dp, bottom = bottomNavHeight + 20.dp),
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp),
@@ -345,9 +388,9 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                 onClick = { viewModel.openAddMustahikDialog() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(20.dp),
-                containerColor = WizPrimaryGreen,
-                contentColor = Color.White
+                    .padding(end = 20.dp, bottom = bottomNavHeight + 20.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp),
@@ -453,7 +496,7 @@ private fun DataAmilStatsHeader(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp),
         shape = RoundedCornerShape(18.dp),
-        color = WizPrimaryGreen,
+        color = MaterialTheme.colorScheme.primary,
         shadowElevation = 4.dp
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
@@ -467,14 +510,14 @@ private fun DataAmilStatsHeader(
                     modifier = Modifier
                         .height(30.dp)
                         .width(1.dp),
-                    color = Color.White.copy(alpha = 0.3f)
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.35f)
                 )
                 StatItem(count = totalMuzakki.toString(), label = "Muzakki", icon = Icons.Default.ReceiptLong)
                 Divider(
                     modifier = Modifier
                         .height(30.dp)
                         .width(1.dp),
-                    color = Color.White.copy(alpha = 0.3f)
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.35f)
                 )
                 StatItem(count = totalMustahik.toString(), label = "Mustahik", icon = Icons.Default.VolunteerActivism)
             }
@@ -486,16 +529,16 @@ private fun DataAmilStatsHeader(
                     .fillMaxWidth()
                     .clickable { onOpenCalculator() },
                 shape = RoundedCornerShape(12.dp),
-                color = WizOrangeAccent
+                color = MaterialTheme.colorScheme.secondary
             ) {
                 Row(
                     modifier = Modifier.padding(vertical = 7.dp, horizontal = 12.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Bolt, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Hitung Nisab & Zakat Syariah Amil", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White)
+                    Text("Hitung Nisab & Zakat Syariah Amil", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSecondary)
                 }
             }
         }
@@ -505,10 +548,10 @@ private fun DataAmilStatsHeader(
 @Composable
 private fun StatItem(count: String, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(imageVector = icon, contentDescription = null, tint = WizOrangeAccent, modifier = Modifier.size(18.dp))
+        Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.height(2.dp))
-        Text(text = count, fontWeight = FontWeight.Black, fontSize = 16.sp, color = Color.White)
-        Text(text = label, fontSize = 10.sp, color = Color.White.copy(alpha = 0.85f))
+        Text(text = count, fontWeight = FontWeight.Black, fontSize = 16.sp, color = MaterialTheme.colorScheme.onPrimary)
+        Text(text = label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
     }
 }
 
@@ -564,7 +607,7 @@ private fun DonaturCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 2.dp)
-            .border(width = 1.dp, color = WizPrimaryGreen.copy(alpha = 0.15f), shape = RoundedCornerShape(16.dp)),
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
         shadowElevation = 2.dp,
         color = MaterialTheme.colorScheme.surface
@@ -579,29 +622,29 @@ private fun DonaturCard(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                     Surface(
                         shape = CircleShape,
-                        color = WizPrimaryGreen.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.size(38.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Person, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         }
                     }
 
                     Spacer(modifier = Modifier.width(10.dp))
 
-                    Text(text = donatur.nama, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = WizPrimaryGreen)
+                    Text(text = donatur.nama, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = WizPrimaryGreen.copy(alpha = 0.12f)
+                    color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Text(
                         text = donatur.kategori,
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = WizPrimaryGreen
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
             }
@@ -610,7 +653,7 @@ private fun DonaturCard(
 
             // Phone Number
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Phone, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(13.dp))
+                Icon(Icons.Default.Phone, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(13.dp))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(text = donatur.nomorTelepon, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -621,7 +664,7 @@ private fun DonaturCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = WizOrangeAccent.copy(alpha = 0.18f)
+                    color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
@@ -630,7 +673,7 @@ private fun DonaturCard(
                         Icon(
                             imageVector = Icons.Default.Place,
                             contentDescription = "Gerai WIZ",
-                            tint = WizOrangeAccent,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(12.dp)
                         )
                         Spacer(modifier = Modifier.width(3.dp))
@@ -638,7 +681,7 @@ private fun DonaturCard(
                             text = donatur.geraiWiz,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WizOrangeAccent
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
                 }
@@ -656,7 +699,7 @@ private fun DonaturCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(13.dp))
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(13.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(text = donatur.alamat, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -677,16 +720,19 @@ private fun DonaturCard(
                     },
                     contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                 ) {
-                    Icon(Icons.Default.Map, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(12.dp))
+                    Icon(Icons.Default.Map, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(12.dp))
                     Spacer(modifier = Modifier.width(2.dp))
-                    Text(text = "Lihat Lokasi ➔", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                    Text(text = "Lihat Lokasi ➔", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             }
 
             Spacer(modifier = Modifier.height(6.dp))
 
             // Document Status Badges
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Material3DocumentBadge(icon = Icons.Default.Home, label = "Rumah: ${donatur.statusFotoRumah}")
                 Material3DocumentBadge(icon = Icons.Default.CreditCard, label = "KTP: ${donatur.statusFotoKtp}")
                 Material3DocumentBadge(icon = Icons.Default.Description, label = "KK: ${donatur.statusFotoKk}")
@@ -700,12 +746,12 @@ private fun DonaturCard(
             ) {
                 Column {
                     Text(text = "Donasi Rutin / Bulan", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(text = currencyFormat.format(donatur.nominalDonasiRutin), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WizOrangeAccent)
+                    Text(text = currencyFormat.format(donatur.nominalDonasiRutin), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
                 }
 
                 Column {
                     Text(text = "Total Akumulasi", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(text = currencyFormat.format(donatur.totalDonasi), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                    Text(text = currencyFormat.format(donatur.totalDonasi), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -721,7 +767,7 @@ private fun DonaturCard(
             ) {
                 Row {
                     IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = WizPrimaryGreen, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                     }
                     IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
                         Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
@@ -733,9 +779,9 @@ private fun DonaturCard(
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
                 ) {
-                    Icon(Icons.Default.Send, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.Send, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Sapa WA", fontSize = 11.sp, color = WizPrimaryGreen, fontWeight = FontWeight.Bold)
+                    Text("Sapa WA", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -755,7 +801,7 @@ private fun MuzakkiCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 2.dp)
             .clickable { onClick() }
-            .border(width = 1.dp, color = WizPrimaryGreen.copy(alpha = 0.15f), shape = RoundedCornerShape(16.dp)),
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
         shadowElevation = 2.dp,
         color = MaterialTheme.colorScheme.surface
@@ -767,13 +813,13 @@ private fun MuzakkiCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = muzakki.nama, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = WizPrimaryGreen)
+                    Text(text = muzakki.nama, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                     Text(text = "${muzakki.jenisZakat} • ${muzakki.tanggalBayar}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(2.dp))
                     // Gerai WIZ Badge
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = WizOrangeAccent.copy(alpha = 0.18f)
+                        color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -782,7 +828,7 @@ private fun MuzakkiCard(
                             Icon(
                                 imageVector = Icons.Default.Place,
                                 contentDescription = "Gerai WIZ",
-                                tint = WizOrangeAccent,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(11.dp)
                             )
                             Spacer(modifier = Modifier.width(2.dp))
@@ -790,19 +836,19 @@ private fun MuzakkiCard(
                                 text = muzakki.geraiWiz,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = WizOrangeAccent
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         }
                     }
                 }
 
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(text = currencyFormat.format(muzakki.nominal), fontWeight = FontWeight.Black, fontSize = 13.sp, color = WizPrimaryGreen)
+                    Text(text = currencyFormat.format(muzakki.nominal), fontWeight = FontWeight.Black, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = WizPrimaryGreen.copy(alpha = 0.15f)
+                        color = MaterialTheme.colorScheme.primaryContainer
                     ) {
-                        Text(text = muzakki.statusVerifikasi, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                        Text(text = muzakki.statusVerifikasi, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
             }
@@ -816,7 +862,7 @@ private fun MuzakkiCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(13.dp))
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(13.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(text = muzakki.alamat, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -836,14 +882,17 @@ private fun MuzakkiCard(
                     },
                     contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                 ) {
-                    Icon(Icons.Default.Map, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(12.dp))
+                    Icon(Icons.Default.Map, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(12.dp))
                     Spacer(modifier = Modifier.width(2.dp))
-                    Text(text = "Lihat Lokasi ➔", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                    Text(text = "Lihat Lokasi ➔", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             }
 
             Spacer(modifier = Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Material3DocumentBadge(icon = Icons.Default.Home, label = "Rumah: ${muzakki.statusFotoRumah}")
                 Material3DocumentBadge(icon = Icons.Default.CreditCard, label = "KTP: ${muzakki.statusFotoKtp}")
                 Material3DocumentBadge(icon = Icons.Default.Description, label = "KK: ${muzakki.statusFotoKk}")
@@ -865,7 +914,7 @@ private fun MustahikCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 2.dp)
             .clickable { onClick() }
-            .border(width = 1.dp, color = WizPrimaryGreen.copy(alpha = 0.15f), shape = RoundedCornerShape(16.dp)),
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
         shadowElevation = 2.dp,
         color = MaterialTheme.colorScheme.surface
@@ -877,13 +926,13 @@ private fun MustahikCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = mustahik.nama, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = WizPrimaryGreen)
+                    Text(text = mustahik.nama, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                     Text(text = "${mustahik.programTerima} (${mustahik.kotaKabupaten})", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(2.dp))
                     // Gerai WIZ Badge
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = WizOrangeAccent.copy(alpha = 0.18f)
+                        color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -892,7 +941,7 @@ private fun MustahikCard(
                             Icon(
                                 imageVector = Icons.Default.Place,
                                 contentDescription = "Gerai WIZ",
-                                tint = WizOrangeAccent,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(11.dp)
                             )
                             Spacer(modifier = Modifier.width(2.dp))
@@ -900,7 +949,7 @@ private fun MustahikCard(
                                 text = mustahik.geraiWiz,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = WizOrangeAccent
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         }
                     }
@@ -908,9 +957,9 @@ private fun MustahikCard(
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = WizPrimaryGreen.copy(alpha = 0.15f)
+                    color = MaterialTheme.colorScheme.primaryContainer
                 ) {
-                    Text(text = "Asnaf: ${mustahik.kategoriAsnaf}", modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                    Text(text = "Asnaf: ${mustahik.kategoriAsnaf}", modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
 
@@ -923,7 +972,7 @@ private fun MustahikCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(13.dp))
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(13.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(text = mustahik.alamat, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -943,14 +992,17 @@ private fun MustahikCard(
                     },
                     contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                 ) {
-                    Icon(Icons.Default.Map, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(12.dp))
+                    Icon(Icons.Default.Map, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(12.dp))
                     Spacer(modifier = Modifier.width(2.dp))
-                    Text(text = "Lihat Lokasi ➔", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                    Text(text = "Lihat Lokasi ➔", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             }
 
             Spacer(modifier = Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Material3DocumentBadge(icon = Icons.Default.Home, label = "Rumah: ${mustahik.statusFotoRumah}")
                 Material3DocumentBadge(icon = Icons.Default.CreditCard, label = "KTP: ${mustahik.statusFotoKtp}")
                 Material3DocumentBadge(icon = Icons.Default.Description, label = "KK: ${mustahik.statusFotoKk}")
@@ -962,7 +1014,7 @@ private fun MustahikCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Bantuan: ${currencyFormat.format(mustahik.totalBantuan)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                Text(text = "Bantuan: ${currencyFormat.format(mustahik.totalBantuan)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(text = "Klik detail ➔", fontSize = 10.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
         }
@@ -973,18 +1025,18 @@ private fun MustahikCard(
 private fun Material3DocumentBadge(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
     Surface(
         shape = RoundedCornerShape(6.dp),
-        color = WizPrimaryGreen.copy(alpha = 0.08f)
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(imageVector = icon, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(11.dp))
+            Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(11.dp))
             Spacer(modifier = Modifier.width(3.dp))
             Text(
                 text = label,
                 fontSize = 9.sp,
-                color = WizPrimaryGreen,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -1022,6 +1074,7 @@ private fun SearchAndFilterBar(
             shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                 focusedLabelColor = MaterialTheme.colorScheme.primary
             )
         )
@@ -1041,7 +1094,7 @@ private fun SearchAndFilterBar(
                     label = { Text(cat, fontSize = 11.sp, fontWeight = if (selectedCategory == cat) FontWeight.Bold else FontWeight.Medium) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = Color.White,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         labelColor = MaterialTheme.colorScheme.onSurface
                     )

@@ -2,9 +2,16 @@ package com.msd.wiz.wizsulawesiselatan.data.remote
 
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.AmilListResponseDto
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.AmilProfileResponseDto
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.AsnafListResponseDto
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.AuthMeResponseDto
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.DonaturListResponseDto
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.DonaturTypeListResponseDto
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.LoginRequestDto
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.LoginResponseDto
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.MustahikListResponseDto
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.ProgramCampaignListResponseDto
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.ProgramDisbursementListResponseDto
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.ProgramListResponseDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -40,6 +47,41 @@ interface WizApiService {
         @Path("id") amilId: String,
         @Header("Authorization") authorization: String? = null
     ): Response<AmilProfileResponseDto>
+
+    @GET("api/v1/donaturs")
+    suspend fun getDonaturs(
+        @Header("Authorization") authorization: String? = null
+    ): Response<DonaturListResponseDto>
+
+    @GET("api/v1/donatur-types")
+    suspend fun getDonaturTypes(
+        @Header("Authorization") authorization: String? = null
+    ): Response<DonaturTypeListResponseDto>
+
+    @GET("api/v1/mustahiks")
+    suspend fun getMustahiks(
+        @Header("Authorization") authorization: String? = null
+    ): Response<MustahikListResponseDto>
+
+    @GET("api/v1/programs")
+    suspend fun getPrograms(
+        @Header("Authorization") authorization: String? = null
+    ): Response<ProgramListResponseDto>
+
+    @GET("api/v1/asnaf-categories")
+    suspend fun getAsnafCategories(
+        @Header("Authorization") authorization: String? = null
+    ): Response<AsnafListResponseDto>
+
+    @GET("api/v1/program-campaigns")
+    suspend fun getProgramCampaigns(
+        @Header("Authorization") authorization: String? = null
+    ): Response<ProgramCampaignListResponseDto>
+
+    @GET("api/v1/program-disbursements")
+    suspend fun getProgramDisbursements(
+        @Header("Authorization") authorization: String? = null
+    ): Response<ProgramDisbursementListResponseDto>
 
     companion object {
         const val BASE_URL = "http://103.155.224.225:26076/"

@@ -15,7 +15,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -23,8 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -89,7 +86,7 @@ fun ZakatCalculatorDialog(
                     Icon(
                         imageVector = Icons.Default.Calculate,
                         contentDescription = null,
-                        tint = WizPrimaryGreen,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -97,7 +94,7 @@ fun ZakatCalculatorDialog(
                         text = "Kalkulator Zakat Syariah",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = WizPrimaryGreen
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -106,8 +103,8 @@ fun ZakatCalculatorDialog(
                 // Tab Switcher
                 TabRow(
                     selectedTabIndex = selectedTab,
-                    containerColor = WizPrimaryGreen.copy(alpha = 0.08f),
-                    contentColor = WizPrimaryGreen
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentColor = MaterialTheme.colorScheme.primary
                 ) {
                     Tab(
                         selected = selectedTab == 0,
@@ -129,7 +126,7 @@ fun ZakatCalculatorDialog(
                         value = gajiUtamaText,
                         onValueChange = { newValue: String -> gajiUtamaText = newValue.filter { char -> char.isDigit() } },
                         label = { Text("Pendapatan Utama Per Bulan (Rp)") },
-                        leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = WizPrimaryGreen) },
+                        leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -142,7 +139,7 @@ fun ZakatCalculatorDialog(
                         value = bonusText,
                         onValueChange = { newValue: String -> bonusText = newValue.filter { char -> char.isDigit() } },
                         label = { Text("Bonus / Pendapatan Lainnya (Rp)") },
-                        leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = WizPrimaryGreen) },
+                        leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -155,7 +152,7 @@ fun ZakatCalculatorDialog(
                         value = pengeluaranText,
                         onValueChange = { newValue: String -> pengeluaranText = newValue.filter { char -> char.isDigit() } },
                         label = { Text("Pengeluaran Kebutuhan Pokok (Rp)") },
-                        leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = WizOrangeAccent) },
+                        leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = MaterialTheme.colorScheme.secondary) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -167,7 +164,7 @@ fun ZakatCalculatorDialog(
                         value = totalHartaText,
                         onValueChange = { newValue: String -> totalHartaText = newValue.filter { char -> char.isDigit() } },
                         label = { Text("Total Tabungan / Deposito / Emas (Rp)") },
-                        leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = WizPrimaryGreen) },
+                        leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -181,7 +178,7 @@ fun ZakatCalculatorDialog(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    color = if (activeIsWajib) WizPrimaryGreen.copy(alpha = 0.1f) else WizOrangeAccent.copy(alpha = 0.1f)
+                    color = if (activeIsWajib) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -191,7 +188,7 @@ fun ZakatCalculatorDialog(
                             Icon(
                                 imageVector = if (activeIsWajib) Icons.Default.CheckCircle else Icons.Default.Info,
                                 contentDescription = null,
-                                tint = if (activeIsWajib) WizPrimaryGreen else WizOrangeAccent,
+                                tint = if (activeIsWajib) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -199,7 +196,7 @@ fun ZakatCalculatorDialog(
                                 text = if (activeIsWajib) "Status: WAJIB BERZAKAT (2.5%)" else "Status: Belum Wajib Zakat (Disarankan Infak)",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (activeIsWajib) WizPrimaryGreen else WizOrangeAccent
+                                color = if (activeIsWajib) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         }
 
@@ -215,7 +212,7 @@ fun ZakatCalculatorDialog(
                             text = currencyFormat.format(activeNominal),
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Black,
-                            color = WizPrimaryGreen
+                            color = MaterialTheme.colorScheme.primary
                         )
 
                         Spacer(modifier = Modifier.height(6.dp))
@@ -247,7 +244,7 @@ fun ZakatCalculatorDialog(
                     Button(
                         onClick = { onProceedToPay(activeNominal, activeType) },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(

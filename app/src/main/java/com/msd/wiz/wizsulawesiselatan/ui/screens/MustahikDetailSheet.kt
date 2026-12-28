@@ -15,15 +15,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.msd.wiz.wizsulawesiselatan.data.model.Mustahik
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -57,14 +54,14 @@ fun MustahikDetailSheet(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = WizPrimaryGreen.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.size(36.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.VolunteerActivism,
                                 contentDescription = null,
-                                tint = WizPrimaryGreen,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -75,7 +72,7 @@ fun MustahikDetailSheet(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
-                        color = WizPrimaryGreen
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -85,20 +82,20 @@ fun MustahikDetailSheet(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    color = WizPrimaryGreen.copy(alpha = 0.08f)
+                    color = MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = WizPrimaryGreen,
+                                color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(44.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Default.Person,
                                         contentDescription = null,
-                                        tint = Color.White,
+                                        tint = MaterialTheme.colorScheme.onPrimary,
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
@@ -111,7 +108,7 @@ fun MustahikDetailSheet(
                                     text = mustahik.nama,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 15.sp,
-                                    color = WizPrimaryGreen
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = "NIK: ${mustahik.nik}",
@@ -130,27 +127,27 @@ fun MustahikDetailSheet(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = WizOrangeAccent.copy(alpha = 0.18f)
+                                color = MaterialTheme.colorScheme.secondaryContainer
                             ) {
                                 Text(
                                     text = "Asnaf: ${mustahik.kategoriAsnaf}",
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = WizOrangeAccent
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                             }
 
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = WizPrimaryGreen.copy(alpha = 0.18f)
+                                color = MaterialTheme.colorScheme.primaryContainer
                             ) {
                                 Text(
                                     text = "Status: ${mustahik.statusPenyaluran}",
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = WizPrimaryGreen
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                         }
@@ -181,7 +178,7 @@ fun MustahikDetailSheet(
                 Button(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text("Tutup Detail")
@@ -206,7 +203,7 @@ private fun DetailItem(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = WizPrimaryGreen,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .size(18.dp)
                 .padding(top = 2.dp)

@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.HomeWork
 import androidx.compose.material.icons.filled.LocationOn
@@ -17,7 +18,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,8 +27,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.msd.wiz.wizsulawesiselatan.data.model.DAFTAR_GERAI_SULSEL
 import com.msd.wiz.wizsulawesiselatan.data.model.Donatur
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,7 +61,7 @@ fun AddEditDonaturDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .border(width = 1.dp, color = WizPrimaryGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(24.dp)),
+                .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(24.dp)),
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 16.dp
@@ -79,11 +77,11 @@ fun AddEditDonaturDialog(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = WizPrimaryGreen.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.size(36.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Person, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         }
                     }
 
@@ -95,7 +93,7 @@ fun AddEditDonaturDialog(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
-                            color = WizPrimaryGreen
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = if (isEditing) "Perbarui informasi donatur WIZ" else "Isi formulir pendaftaran donatur WIZ",
@@ -133,7 +131,7 @@ fun AddEditDonaturDialog(
                         validationError = null
                     },
                     label = { Text("Nama Lengkap Donatur *", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -149,8 +147,22 @@ fun AddEditDonaturDialog(
                         validationError = null
                     },
                     label = { Text("Nomor WhatsApp / HP *", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Email Field
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = it },
+                    label = { Text("Email Donatur", fontSize = 12.sp) },
+                    leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -168,7 +180,7 @@ fun AddEditDonaturDialog(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Gerai WIZ Wilayah Penugasan *", fontSize = 12.sp) },
-                        leadingIcon = { Icon(Icons.Default.HomeWork, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                        leadingIcon = { Icon(Icons.Default.HomeWork, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isGeraiDropdownExpanded) },
                         modifier = Modifier
                             .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -199,7 +211,7 @@ fun AddEditDonaturDialog(
                     value = alamat,
                     onValueChange = { alamat = it },
                     label = { Text("Alamat Tempat Tinggal", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.Home, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Home, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 )
@@ -211,7 +223,7 @@ fun AddEditDonaturDialog(
                     value = titikKoordinat,
                     onValueChange = { titikKoordinat = it },
                     label = { Text("Titik Koordinat GPS (Lat, Long)", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.LocationOn, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 )
@@ -258,7 +270,7 @@ fun AddEditDonaturDialog(
                     value = nominalRutin,
                     onValueChange = { nominalRutin = it.filter { char -> char.isDigit() } },
                     label = { Text("Nominal Donasi Rutin (Rp)", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = WizOrangeAccent, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -310,7 +322,7 @@ fun AddEditDonaturDialog(
                             onSave(updatedItem)
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(if (isEditing) "Simpan" else "Tambah")

@@ -645,6 +645,23 @@ class WizRepository {
         _muzakkiList.value = listOf(newItem) + _muzakkiList.value
     }
 
+    // API Sync helpers
+    fun setDonaturList(items: List<Donatur>) {
+        _donaturList.value = items
+    }
+
+    fun setMustahikList(items: List<Mustahik>) {
+        _mustahikList.value = items
+    }
+
+    fun setProgramList(items: List<Program>) {
+        _programList.value = items
+    }
+
+    fun setProposalList(items: List<ProgramProposal>) {
+        _proposalList.value = items
+    }
+
     // CRUD operations for Mustahik
     fun addMustahik(mustahik: Mustahik) {
         val newId = if (mustahik.id.isBlank()) "MST-${(3000..9999).random()}" else mustahik.id

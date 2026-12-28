@@ -13,7 +13,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,22 +21,28 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VpnKey
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -60,6 +65,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -73,8 +79,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.msd.wiz.wizsulawesiselatan.ui.components.WizLogo
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
+import com.msd.wiz.wizsulawesiselatan.ui.theme.WizGoldAccent
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
+import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreenDark
+import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreenLight
 import com.msd.wiz.wizsulawesiselatan.ui.viewmodel.WizViewModel
 import com.msd.wiz.wizsulawesiselatan.util.BiometricPromptManager
 
@@ -114,13 +122,12 @@ fun LoginScreen(
         }
     }
 
-    // Smooth floating pulse animation for logo
     val infiniteTransition = rememberInfiniteTransition(label = "LogoPulseTransition")
     val logoScale by infiniteTransition.animateFloat(
         initialValue = 1.0f,
-        targetValue = 1.05f,
+        targetValue = 1.035f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1800, easing = FastOutSlowInEasing),
+            animation = tween(2200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "LogoPulseScale"
@@ -129,81 +136,119 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentAlignment = Alignment.Center
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        // Extended Top Gradient Header Background
+        // Rich Emerald Curved Header Backdrop
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(400.dp)
-                .align(Alignment.TopCenter)
+                .height(340.dp)
+                .clip(RoundedCornerShape(bottomStart = 42.dp, bottomEnd = 42.dp))
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.primaryContainer,
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
-                            Color.Transparent
+                            WizPrimaryGreenDark,
+                            WizPrimaryGreen,
+                            WizPrimaryGreenLight
                         )
                     )
                 )
-        )
+        ) {
+            // Subtle decorative geometric glows
+            Box(
+                modifier = Modifier
+                    .size(210.dp)
+                    .offset(x = (-60).dp, y = (-50).dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.06f))
+                    .align(Alignment.TopStart)
+            )
+            Box(
+                modifier = Modifier
+                    .size(160.dp)
+                    .offset(x = 50.dp, y = 40.dp)
+                    .clip(CircleShape)
+                    .background(WizGoldAccent.copy(alpha = 0.10f))
+                    .align(Alignment.TopEnd)
+            )
+        }
 
-        // Centered Content Container
+        // Scrollable Login Content
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
-            // WIZ Logo - Animated Floating Surface
+            // Floating Brand Logo Container
             Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.95f),
-                tonalElevation = 8.dp,
-                shadowElevation = 12.dp,
-                modifier = Modifier
-                    .scale(logoScale)
-                    .padding(bottom = 16.dp)
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 14.dp,
+                border = BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                ),
+                modifier = Modifier.scale(logoScale)
             ) {
-                Box(modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp)) {
+                Box(modifier = Modifier.padding(horizontal = 28.dp, vertical = 16.dp)) {
                     WizLogo(
-                        size = 92.dp,
+                        size = 86.dp,
                         showSubtitle = true,
                         subtitleColor = MaterialTheme.colorScheme.primary
                     )
                 }
             }
 
+            Spacer(modifier = Modifier.height(22.dp))
+
+            // Main Login Card
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                        shape = RoundedCornerShape(28.dp)
-                    ),
+                    .wrapContentHeight(),
                 shape = RoundedCornerShape(28.dp),
-                tonalElevation = 6.dp,
-                shadowElevation = 14.dp,
-                color = MaterialTheme.colorScheme.surface
+                tonalElevation = 4.dp,
+                shadowElevation = 16.dp,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                )
             ) {
                 Column(
-                    modifier = Modifier.padding(24.dp),
+                    modifier = Modifier.padding(horizontal = 22.dp, vertical = 26.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            text = "PORTAL AMIL SULSEL",
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
                     Text(
-                        text = "Masuk Sistem Amil WIZ",
+                        text = "Selamat Datang Kembali",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontSize = 19.sp
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 21.sp
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -214,7 +259,7 @@ fun LoginScreen(
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
                     AnimatedVisibility(
                         visible = displayError != null,
@@ -229,14 +274,24 @@ fun LoginScreen(
                                 color = MaterialTheme.colorScheme.errorContainer,
                                 shape = RoundedCornerShape(14.dp)
                             ) {
-                                Text(
-                                    text = msg,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    modifier = Modifier.padding(12.dp),
-                                    fontSize = 12.sp,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Medium
-                                )
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.ErrorOutline,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = msg,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
                             }
                         }
                     }
@@ -249,11 +304,11 @@ fun LoginScreen(
                             localErrorMessage = null
                             viewModel.clearLoginError()
                         },
-                        label = { Text("Email Amil *", fontSize = 13.sp) },
+                        label = { Text("Email Amil", fontSize = 13.sp) },
                         placeholder = { Text("contoh: amil@wiz.or.id", fontSize = 13.sp) },
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.Default.Email,
+                                imageVector = Icons.Outlined.Email,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -269,6 +324,7 @@ fun LoginScreen(
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                             focusedLabelColor = MaterialTheme.colorScheme.primary
                         )
                     )
@@ -283,11 +339,11 @@ fun LoginScreen(
                             localErrorMessage = null
                             viewModel.clearLoginError()
                         },
-                        label = { Text("Kata Sandi *", fontSize = 13.sp) },
+                        label = { Text("Kata Sandi", fontSize = 13.sp) },
                         placeholder = { Text("Masukkan kata sandi", fontSize = 13.sp) },
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.Default.Lock,
+                                imageVector = Icons.Outlined.Lock,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -298,6 +354,7 @@ fun LoginScreen(
                                 Icon(
                                     imageVector = if (isPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                                     contentDescription = if (isPasswordVisible) "Sembunyikan" else "Tampilkan",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -316,6 +373,7 @@ fun LoginScreen(
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                             focusedLabelColor = MaterialTheme.colorScheme.primary
                         )
                     )
@@ -337,7 +395,8 @@ fun LoginScreen(
                             Text(
                                 text = "Ingat Saya",
                                 style = MaterialTheme.typography.bodyMedium,
-                                fontSize = 13.sp
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
@@ -352,9 +411,9 @@ fun LoginScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                    // Action Buttons Layout: "Masuk ke Sistem" + Icon-Only Orange Fingerprint Button
+                    // Action Buttons Row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -367,14 +426,16 @@ fun LoginScreen(
                                 .weight(1f)
                                 .height(52.dp),
                             shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = WizPrimaryGreen
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 4.dp,
+                                pressedElevation = 1.dp
                             )
+                            // Colors follow the theme (primary/onPrimary) by default.
                         ) {
                             if (isLoading) {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(20.dp),
-                                    color = Color.White,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                     strokeWidth = 2.dp
                                 )
                             } else {
@@ -382,15 +443,15 @@ fun LoginScreen(
                                     Icon(
                                         imageVector = Icons.Default.VpnKey,
                                         contentDescription = null,
-                                        tint = Color.White,
+                                        tint = MaterialTheme.colorScheme.onPrimary,
                                         modifier = Modifier.size(18.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = "Masuk ke Sistem",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = MaterialTheme.colorScheme.onPrimary
                                     )
                                 }
                             }
@@ -401,25 +462,24 @@ fun LoginScreen(
                                 onClick = {
                                     if (!isLoading) {
                                         biometricPromptManager.showBiometricPrompt(
-                                            onSuccess = {
-                                                viewModel.loginWithBiometric()
-                                            },
-                                            onError = { err ->
-                                                viewModel.showSnackbar(err)
-                                            }
+                                            onSuccess = { viewModel.loginWithBiometric() },
+                                            onError = { err -> viewModel.showSnackbar(err) }
                                         )
                                     }
                                 },
                                 shape = RoundedCornerShape(16.dp),
-                                color = WizOrangeAccent.copy(alpha = 0.12f),
-                                border = BorderStroke(1.5.dp, WizOrangeAccent),
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                border = BorderStroke(
+                                    1.5.dp,
+                                    MaterialTheme.colorScheme.secondary
+                                ),
                                 modifier = Modifier.size(52.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Default.Fingerprint,
                                         contentDescription = "Login Biometrik Sidik Jari",
-                                        tint = WizOrangeAccent,
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.size(26.dp)
                                     )
                                 }
@@ -429,12 +489,11 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
             // Footer Official LAZNAS WIZ Sulsel Branding
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
                 modifier = Modifier.padding(bottom = 12.dp)
             ) {
                 Text(
@@ -451,14 +510,20 @@ fun LoginScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "Aplikasi Manajemen Amil v1.0.0",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = WizOrangeAccent,
-                    textAlign = TextAlign.Center
-                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    Text(
+                        text = "Aplikasi Manajemen Amil v1.0.0",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     }

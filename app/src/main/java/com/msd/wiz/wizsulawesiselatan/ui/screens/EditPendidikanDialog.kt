@@ -22,8 +22,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.msd.wiz.wizsulawesiselatan.data.model.AmilPegawai
 import com.msd.wiz.wizsulawesiselatan.data.model.EducationItem
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,7 +46,7 @@ fun EditPendidikanDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .border(width = 1.dp, color = WizPrimaryGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(24.dp)),
+                .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(24.dp)),
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 16.dp
@@ -61,27 +59,27 @@ fun EditPendidikanDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = WizPrimaryGreen.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.size(36.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.School, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.School, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         }
                     }
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(text = "Edit Riwayat Pendidikan API", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = WizPrimaryGreen)
+                    Text(text = "Edit Riwayat Pendidikan API", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                Text(text = "Daftar Riwayat Pendidikan API:", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizPrimaryGreen)
+                Text(text = "Daftar Riwayat Pendidikan API:", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
 
                 Spacer(modifier = Modifier.height(6.dp))
 
                 educationListState.value.forEachIndexed { index, edu ->
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = WizPrimaryGreen.copy(alpha = 0.06f),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 3.dp)
@@ -96,7 +94,7 @@ fun EditPendidikanDialog(
                                     text = "${edu.educationLevelName} • Lulus ${edu.graduationYear}",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
-                                    color = WizPrimaryGreen
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = edu.institutionName,
@@ -123,7 +121,7 @@ fun EditPendidikanDialog(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // Add Education Form
-                Text(text = "+ Tambah Riwayat Pendidikan Baru:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizOrangeAccent)
+                Text(text = "+ Tambah Riwayat Pendidikan Baru:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -192,7 +190,7 @@ fun EditPendidikanDialog(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -220,7 +218,7 @@ fun EditPendidikanDialog(
                             onSave(updated)
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text("Simpan", fontWeight = FontWeight.Bold)

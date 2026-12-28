@@ -46,6 +46,9 @@ import com.msd.wiz.wizsulawesiselatan.data.model.Program
 import com.msd.wiz.wizsulawesiselatan.data.model.ProgramProposal
 import com.msd.wiz.wizsulawesiselatan.data.model.StatusPengajuanProgram
 import com.msd.wiz.wizsulawesiselatan.data.model.UserRole
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.msd.wiz.wizsulawesiselatan.ui.components.LocalBottomNavHeight
+import com.msd.wiz.wizsulawesiselatan.ui.components.wizSmoothItemEntrance
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreenDark
@@ -65,6 +68,7 @@ fun ProgramScreen(viewModel: WizViewModel) {
     val amilProfile by viewModel.amilProfile.collectAsState()
 
     var activeProgramTab by remember { mutableStateOf(0) } // 0: Program Aktif, 1: List Pengajuan Program
+    val bottomNavHeight = LocalBottomNavHeight.current
 
     val currencyFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
     val featuredProgram = remember(programList) { programList.firstOrNull { it.isFeatured } }
@@ -76,7 +80,7 @@ fun ProgramScreen(viewModel: WizViewModel) {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             shape = RoundedCornerShape(16.dp),
-            color = WizPrimaryGreen.copy(alpha = 0.08f)
+            color = MaterialTheme.colorScheme.surfaceContainer
         ) {
             Row(
                 modifier = Modifier
@@ -88,7 +92,7 @@ fun ProgramScreen(viewModel: WizViewModel) {
                     onClick = { activeProgramTab = 0 },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    color = if (activeProgramTab == 0) WizPrimaryGreen else Color.Transparent
+                    color = if (activeProgramTab == 0) MaterialTheme.colorScheme.primary else Color.Transparent
                 ) {
                     Row(
                         modifier = Modifier.padding(vertical = 10.dp),
@@ -98,7 +102,7 @@ fun ProgramScreen(viewModel: WizViewModel) {
                         Icon(
                             imageVector = Icons.Default.VolunteerActivism,
                             contentDescription = null,
-                            tint = if (activeProgramTab == 0) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = if (activeProgramTab == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -106,7 +110,7 @@ fun ProgramScreen(viewModel: WizViewModel) {
                             text = "Program Aktif (${programList.size})",
                             fontSize = 12.sp,
                             fontWeight = if (activeProgramTab == 0) FontWeight.Bold else FontWeight.Medium,
-                            color = if (activeProgramTab == 0) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (activeProgramTab == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -115,7 +119,7 @@ fun ProgramScreen(viewModel: WizViewModel) {
                     onClick = { activeProgramTab = 1 },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    color = if (activeProgramTab == 1) WizPrimaryGreen else Color.Transparent
+                    color = if (activeProgramTab == 1) MaterialTheme.colorScheme.primary else Color.Transparent
                 ) {
                     Row(
                         modifier = Modifier.padding(vertical = 10.dp),
@@ -125,7 +129,7 @@ fun ProgramScreen(viewModel: WizViewModel) {
                         Icon(
                             imageVector = Icons.Default.NoteAdd,
                             contentDescription = null,
-                            tint = if (activeProgramTab == 1) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = if (activeProgramTab == 1) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -133,7 +137,7 @@ fun ProgramScreen(viewModel: WizViewModel) {
                             text = "List Pengajuan (${proposalList.size})",
                             fontSize = 12.sp,
                             fontWeight = if (activeProgramTab == 1) FontWeight.Bold else FontWeight.Medium,
-                            color = if (activeProgramTab == 1) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (activeProgramTab == 1) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -152,7 +156,7 @@ fun ProgramScreen(viewModel: WizViewModel) {
                 // Program Aktif Publik
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = bottomNavHeight + 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
@@ -166,8 +170,8 @@ fun ProgramScreen(viewModel: WizViewModel) {
                                     onClick = { viewModel.setProgramCategoryFilter(cat) },
                                     label = { Text(cat, fontSize = 11.sp, fontWeight = if (selectedCategory == cat) FontWeight.Bold else FontWeight.Medium) },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = WizPrimaryGreen,
-                                        selectedLabelColor = Color.White
+                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                                     )
                                 )
                             }
@@ -190,16 +194,30 @@ fun ProgramScreen(viewModel: WizViewModel) {
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
-                            color = WizPrimaryGreen
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
-                    items(programList, key = { it.id }) { program ->
-                        ProgramCardItem(
-                            program = program,
-                            currencyFormat = currencyFormat,
-                            onClick = { viewModel.openProgramDetail(program) }
-                        )
+                    if (programList.isEmpty()) {
+                        item {
+                            Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                                Text("Belum ada program aktif untuk kategori ini.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                            }
+                        }
+                    }
+
+                    itemsIndexed(programList, key = { _, it -> it.id }) { index, program ->
+                        Box(
+                            modifier = Modifier
+                                .animateItem()
+                                .wizSmoothItemEntrance(index = index)
+                        ) {
+                            ProgramCardItem(
+                                program = program,
+                                currencyFormat = currencyFormat,
+                                onClick = { viewModel.openProgramDetail(program) }
+                            )
+                        }
                     }
                 }
             } else {
@@ -207,14 +225,14 @@ fun ProgramScreen(viewModel: WizViewModel) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 80.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = bottomNavHeight + 24.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         item {
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(16.dp),
-                                color = WizPrimaryGreen,
+                                color = MaterialTheme.colorScheme.primary,
                                 shadowElevation = 4.dp
                             ) {
                                 Column(
@@ -222,18 +240,32 @@ fun ProgramScreen(viewModel: WizViewModel) {
                                         .fillMaxWidth()
                                         .padding(14.dp)
                                 ) {
-                                    Text("Daftar Pengajuan Program Amil", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 14.sp)
-                                    Text("Klik pada item untuk melacak detail & alur timeline persetujuan", fontSize = 11.sp, color = Color.White.copy(alpha = 0.9f))
+                                    Text("Daftar Pengajuan Program Amil", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp)
+                                    Text("Klik pada item untuk melacak detail & alur timeline persetujuan", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f))
                                 }
                             }
                         }
 
-                        items(proposalList, key = { it.id }) { proposal ->
-                            ProposalSummaryItemCard(
-                                proposal = proposal,
-                                currencyFormat = currencyFormat,
-                                onClick = { viewModel.openProposalDetail(proposal) }
-                            )
+                        if (proposalList.isEmpty()) {
+                            item {
+                                Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                                    Text("Belum ada pengajuan program.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                                }
+                            }
+                        }
+
+                        itemsIndexed(proposalList, key = { _, it -> it.id }) { index, proposal ->
+                            Box(
+                                modifier = Modifier
+                                    .animateItem()
+                                    .wizSmoothItemEntrance(index = index)
+                            ) {
+                                ProposalSummaryItemCard(
+                                    proposal = proposal,
+                                    currencyFormat = currencyFormat,
+                                    onClick = { viewModel.openProposalDetail(proposal) }
+                                )
+                            }
                         }
                     }
 
@@ -242,9 +274,9 @@ fun ProgramScreen(viewModel: WizViewModel) {
                         onClick = { viewModel.openAjukanProgramDialog() },
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(20.dp),
-                        containerColor = WizPrimaryGreen,
-                        contentColor = Color.White
+                            .padding(end = 20.dp, bottom = bottomNavHeight + 20.dp),
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 14.dp),
@@ -309,7 +341,7 @@ private fun ProposalSummaryItemCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .border(width = 1.dp, color = WizPrimaryGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(18.dp)),
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(18.dp)),
         shape = RoundedCornerShape(18.dp),
         shadowElevation = 3.dp,
         color = MaterialTheme.colorScheme.surface
@@ -323,9 +355,9 @@ private fun ProposalSummaryItemCard(
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = when (proposal.status) {
-                        StatusPengajuanProgram.MENUNGGU_GERAI -> WizOrangeAccent.copy(alpha = 0.2f)
-                        StatusPengajuanProgram.MENUNGGU_PUSAT -> WizOrangeAccent.copy(alpha = 0.35f)
-                        StatusPengajuanProgram.DISETUJUI -> WizPrimaryGreen.copy(alpha = 0.15f)
+                        StatusPengajuanProgram.MENUNGGU_GERAI -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                        StatusPengajuanProgram.MENUNGGU_PUSAT -> MaterialTheme.colorScheme.secondaryContainer
+                        StatusPengajuanProgram.DISETUJUI -> MaterialTheme.colorScheme.primaryContainer
                         StatusPengajuanProgram.DITOLAK -> MaterialTheme.colorScheme.errorContainer
                     }
                 ) {
@@ -342,9 +374,9 @@ private fun ProposalSummaryItemCard(
                             },
                             contentDescription = null,
                             tint = when (proposal.status) {
-                                StatusPengajuanProgram.DISETUJUI -> WizPrimaryGreen
+                                StatusPengajuanProgram.DISETUJUI -> MaterialTheme.colorScheme.onPrimaryContainer
                                 StatusPengajuanProgram.DITOLAK -> MaterialTheme.colorScheme.error
-                                else -> WizOrangeAccent
+                                else -> MaterialTheme.colorScheme.onSecondaryContainer
                             },
                             modifier = Modifier.size(13.dp)
                         )
@@ -354,9 +386,9 @@ private fun ProposalSummaryItemCard(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = when (proposal.status) {
-                                StatusPengajuanProgram.DISETUJUI -> WizPrimaryGreen
+                                StatusPengajuanProgram.DISETUJUI -> MaterialTheme.colorScheme.onPrimaryContainer
                                 StatusPengajuanProgram.DITOLAK -> MaterialTheme.colorScheme.error
-                                else -> WizOrangeAccent
+                                else -> MaterialTheme.colorScheme.onSecondaryContainer
                             }
                         )
                     }
@@ -367,7 +399,7 @@ private fun ProposalSummaryItemCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Text(text = proposal.namaKegiatan, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = WizPrimaryGreen)
+            Text(text = proposal.namaKegiatan, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
             Text(text = "${proposal.jenisKegiatan} • ${proposal.lokasiKegiatan}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -377,19 +409,19 @@ private fun ProposalSummaryItemCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Target: ${currencyFormat.format(proposal.targetDana)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WizOrangeAccent)
+                Text(text = "Target: ${currencyFormat.format(proposal.targetDana)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
 
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = WizPrimaryGreen.copy(alpha = 0.12f)
+                    color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Timeline, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Default.Timeline, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Lacak Timeline ➔", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                        Text(text = "Lacak Timeline ➔", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -429,11 +461,11 @@ private fun ProposalTimelineDialog(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = WizPrimaryGreen.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.size(38.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Timeline, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Default.Timeline, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                         }
                     }
                     Spacer(modifier = Modifier.width(10.dp))
@@ -443,7 +475,7 @@ private fun ProposalTimelineDialog(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
-                            color = WizPrimaryGreen
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "ID: ${proposal.id} • ${proposal.tanggalPengajuan}",
@@ -458,17 +490,17 @@ private fun ProposalTimelineDialog(
                 // Summary Info Card
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = WizPrimaryGreen.copy(alpha = 0.08f),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
-                        Text(text = proposal.namaKegiatan, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = WizPrimaryGreen)
+                        Text(text = proposal.namaKegiatan, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(text = "Jenis: ${proposal.jenisKegiatan} • Lokasi: ${proposal.lokasiKegiatan}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text(text = "Target Anggaran: ${currencyFormat.format(proposal.targetDana)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WizOrangeAccent)
+                        Text(text = "Target Anggaran: ${currencyFormat.format(proposal.targetDana)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(text = "📄 Berkas: ${proposal.namaFileProposal}", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = WizPrimaryGreen)
+                        Text(text = "📄 Berkas: ${proposal.namaFileProposal}", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                     }
                 }
 
@@ -522,7 +554,10 @@ private fun ProposalTimelineDialog(
                                         Button(
                                             onClick = { onVerifikasiGerai(true) },
                                             modifier = Modifier.weight(1f),
-                                            colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.primary,
+                                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                            ),
                                             shape = RoundedCornerShape(8.dp),
                                             contentPadding = PaddingValues(vertical = 4.dp)
                                         ) {
@@ -545,7 +580,7 @@ private fun ProposalTimelineDialog(
                                 } else {
                                     Surface(
                                         shape = RoundedCornerShape(6.dp),
-                                        color = WizOrangeAccent.copy(alpha = 0.15f),
+                                        color = MaterialTheme.colorScheme.secondaryContainer,
                                         modifier = Modifier.padding(top = 4.dp)
                                     ) {
                                         Text(
@@ -553,7 +588,7 @@ private fun ProposalTimelineDialog(
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = WizOrangeAccent
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
                                         )
                                     }
                                 }
@@ -589,7 +624,10 @@ private fun ProposalTimelineDialog(
                                         Button(
                                             onClick = { onApprovePusat(true) },
                                             modifier = Modifier.weight(1f),
-                                            colors = ButtonDefaults.buttonColors(containerColor = WizOrangeAccent),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.secondary,
+                                                contentColor = MaterialTheme.colorScheme.onSecondary
+                                            ),
                                             shape = RoundedCornerShape(8.dp),
                                             contentPadding = PaddingValues(vertical = 4.dp)
                                         ) {
@@ -612,7 +650,7 @@ private fun ProposalTimelineDialog(
                                 } else {
                                     Surface(
                                         shape = RoundedCornerShape(6.dp),
-                                        color = WizPrimaryGreen.copy(alpha = 0.15f),
+                                        color = MaterialTheme.colorScheme.primaryContainer,
                                         modifier = Modifier.padding(top = 4.dp)
                                     ) {
                                         Text(
@@ -620,7 +658,7 @@ private fun ProposalTimelineDialog(
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = WizPrimaryGreen
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                     }
                                 }
@@ -685,8 +723,8 @@ private fun TimelineNodeItem(
             Surface(
                 shape = CircleShape,
                 color = when (statusType) {
-                    TimelineStepStatus.COMPLETED -> WizPrimaryGreen
-                    TimelineStepStatus.IN_PROGRESS -> WizOrangeAccent
+                    TimelineStepStatus.COMPLETED -> MaterialTheme.colorScheme.primary
+                    TimelineStepStatus.IN_PROGRESS -> MaterialTheme.colorScheme.secondary
                     TimelineStepStatus.REJECTED -> MaterialTheme.colorScheme.error
                     TimelineStepStatus.PENDING -> MaterialTheme.colorScheme.outlineVariant
                 },
@@ -701,7 +739,12 @@ private fun TimelineNodeItem(
                             TimelineStepStatus.PENDING -> Icons.Default.RadioButtonUnchecked
                         },
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = when (statusType) {
+                            TimelineStepStatus.COMPLETED -> MaterialTheme.colorScheme.onPrimary
+                            TimelineStepStatus.IN_PROGRESS -> MaterialTheme.colorScheme.onSecondary
+                            TimelineStepStatus.REJECTED -> MaterialTheme.colorScheme.onError
+                            TimelineStepStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         modifier = Modifier.size(12.dp)
                     )
                 }
@@ -713,7 +756,7 @@ private fun TimelineNodeItem(
                         .width(2.dp)
                         .weight(1f)
                         .background(
-                            color = if (statusType == TimelineStepStatus.COMPLETED) WizPrimaryGreen else MaterialTheme.colorScheme.outlineVariant
+                            color = if (statusType == TimelineStepStatus.COMPLETED) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                         )
                 )
             }
@@ -731,8 +774,8 @@ private fun TimelineNodeItem(
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
                 color = when (statusType) {
-                    TimelineStepStatus.COMPLETED -> WizPrimaryGreen
-                    TimelineStepStatus.IN_PROGRESS -> WizOrangeAccent
+                    TimelineStepStatus.COMPLETED -> MaterialTheme.colorScheme.primary
+                    TimelineStepStatus.IN_PROGRESS -> MaterialTheme.colorScheme.secondary
                     TimelineStepStatus.REJECTED -> MaterialTheme.colorScheme.error
                     TimelineStepStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
@@ -749,7 +792,7 @@ private fun TimelineNodeItem(
                     text = detail,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = WizPrimaryGreen,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -866,7 +909,7 @@ private fun ProgramCardItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .border(width = 1.dp, color = WizPrimaryGreen.copy(alpha = 0.15f), shape = RoundedCornerShape(16.dp)),
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
         shadowElevation = 2.dp,
         color = MaterialTheme.colorScheme.surface
@@ -879,19 +922,19 @@ private fun ProgramCardItem(
             ) {
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = WizPrimaryGreen.copy(alpha = 0.12f)
+                    color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Text(
                         text = program.kategori,
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = WizPrimaryGreen
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = WizOrangeAccent, modifier = Modifier.size(13.dp))
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(13.dp))
                     Spacer(modifier = Modifier.width(2.dp))
                     Text(text = program.lokasi, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -899,7 +942,7 @@ private fun ProgramCardItem(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Text(text = program.judul, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = WizPrimaryGreen)
+            Text(text = program.judul, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -909,8 +952,8 @@ private fun ProgramCardItem(
                     .fillMaxWidth()
                     .height(5.dp)
                     .clip(CircleShape),
-                color = WizPrimaryGreen,
-                trackColor = WizPrimaryGreen.copy(alpha = 0.15f)
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -922,12 +965,12 @@ private fun ProgramCardItem(
             ) {
                 Column {
                     Text(text = "Target: ${currencyFormat.format(program.targetDana)}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(text = "Terkumpul: ${currencyFormat.format(program.terkumpul)}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizOrangeAccent)
+                    Text(text = "Terkumpul: ${currencyFormat.format(program.terkumpul)}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = "${program.jumlahPenerima} Penerima", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = WizPrimaryGreen)
-                    Icon(Icons.Default.ChevronRight, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(16.dp))
+                    Text(text = "${program.jumlahPenerima} Penerima", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -959,7 +1002,7 @@ private fun ProgramDetailDialog(
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = program.judul, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = WizPrimaryGreen)
+                    Text(text = program.judul, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -970,7 +1013,7 @@ private fun ProgramDetailDialog(
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = WizPrimaryGreen.copy(alpha = 0.08f),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
@@ -980,7 +1023,7 @@ private fun ProgramDetailDialog(
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("Terkumpul saat ini", fontSize = 11.sp)
-                            Text(currencyFormat.format(program.terkumpul), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = WizOrangeAccent)
+                            Text(currencyFormat.format(program.terkumpul), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.secondary)
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("Penerima Manfaat", fontSize = 11.sp)
@@ -1008,7 +1051,10 @@ private fun ProgramDetailDialog(
                     Button(
                         onClick = onSalurkanBantuan,
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.VolunteerActivism, contentDescription = null, modifier = Modifier.size(14.dp))

@@ -16,14 +16,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -49,7 +46,7 @@ fun ExportReportDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .border(width = 1.dp, color = WizPrimaryGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(24.dp)),
+                .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(24.dp)),
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 16.dp
@@ -65,14 +62,14 @@ fun ExportReportDialog(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = WizPrimaryGreen.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.size(36.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.Assessment,
                                 contentDescription = null,
-                                tint = WizPrimaryGreen,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -83,7 +80,7 @@ fun ExportReportDialog(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
-                        color = WizPrimaryGreen
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -108,7 +105,7 @@ fun ExportReportDialog(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Pilih Periode Laporan *", fontSize = 12.sp) },
-                        leadingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                        leadingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isPeriodDropdownExpanded) },
                         modifier = Modifier
                             .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -139,7 +136,7 @@ fun ExportReportDialog(
                     text = "Format File Dokumen *",
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
-                    color = WizPrimaryGreen
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Row(
                     modifier = Modifier
@@ -153,8 +150,8 @@ fun ExportReportDialog(
                         leadingIcon = { Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = { Text("Dokumen PDF", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = WizOrangeAccent,
-                            selectedLabelColor = Color.White,
+                            selectedContainerColor = MaterialTheme.colorScheme.secondary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onSecondary,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                             labelColor = MaterialTheme.colorScheme.onSurface
                         )
@@ -166,8 +163,8 @@ fun ExportReportDialog(
                         leadingIcon = { Icon(Icons.Default.TableChart, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = { Text("Excel (XLSX)", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = WizPrimaryGreen,
-                            selectedLabelColor = Color.White,
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                             labelColor = MaterialTheme.colorScheme.onSurface
                         )
@@ -180,14 +177,14 @@ fun ExportReportDialog(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    color = WizPrimaryGreen.copy(alpha = 0.08f)
+                    color = MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
                             text = "RANGKUMAN AUDIT PERIODE $selectedPeriod",
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
-                            color = WizPrimaryGreen
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
@@ -197,7 +194,7 @@ fun ExportReportDialog(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text("Total Zakat Penghimpunan", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(currencyFormat.format(133500000.0), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizPrimaryGreen)
+                            Text(currencyFormat.format(133500000.0), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
                         }
 
                         Row(
@@ -205,7 +202,7 @@ fun ExportReportDialog(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text("Mustahik Terlayani", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("48 Penerima", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WizOrangeAccent)
+                            Text("48 Penerima", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary)
                         }
 
                         Row(
@@ -239,7 +236,7 @@ fun ExportReportDialog(
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))

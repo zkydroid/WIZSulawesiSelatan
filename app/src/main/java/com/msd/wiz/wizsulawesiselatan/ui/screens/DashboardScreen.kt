@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.dp
+import com.msd.wiz.wizsulawesiselatan.ui.components.LocalBottomNavHeight
 import com.msd.wiz.wizsulawesiselatan.ui.components.WizBottomNav
 import com.msd.wiz.wizsulawesiselatan.ui.components.WizTopBar
 import com.msd.wiz.wizsulawesiselatan.ui.viewmodel.MainTab
@@ -38,6 +42,10 @@ fun DashboardScreen(viewModel: WizViewModel) {
         }
     }
 
+    // Measured height of the floating bottom nav, shared with the screens so
+    // their content can scroll underneath it without being obscured.
+    var bottomNavHeight by remember { mutableStateOf(96.dp) }
+
     val screenTitle = when (selectedTab) {
         MainTab.DATA_AMIL -> "Data Amil WIZ"
         MainTab.PROGRAM -> "Program Penyaluran"
@@ -46,6 +54,9 @@ fun DashboardScreen(viewModel: WizViewModel) {
     }
 
     Scaffold(
+        // Transparent scaffold so the floating bottom nav overlays the content
+        // instead of sitting on a solid strip reserved by the scaffold.
+        containerColor = Color.Transparent,
         topBar = {
             WizTopBar(
                 title = screenTitle,
@@ -56,17 +67,29 @@ fun DashboardScreen(viewModel: WizViewModel) {
             )
         },
         bottomBar = {
-            WizBottomNav(
-                selectedTab = selectedTab,
-                onTabSelected = { viewModel.selectTab(it) }
-            )
+            Box(
+                modifier = Modifier.onGloballyPositioned { coordinates ->
+                    val measuredHeight = coordinates.size.height.dp
+                    if (measuredHeight != bottomNavHeight) {
+                        bottomNavHeight = measuredHeight
+                    }
+                }
+            ) {
+                WizBottomNav(
+                    selectedTab = selectedTab,
+                    onTabSelected = { viewModel.selectTab(it) }
+                )
+            }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
+        // Only the top bar reserves space; the content extends behind the
+        // floating bottom nav.
+        CompositionLocalProvider(LocalBottomNavHeight provides bottomNavHeight) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(top = innerPadding.calculateTopPadding())
         ) {
             AnimatedContent(
                 targetState = selectedTab,
@@ -112,6 +135,7 @@ fun DashboardScreen(viewModel: WizViewModel) {
                     MainTab.PROFIL -> ProfilScreen(viewModel = viewModel)
                 }
             }
+        }
         }
     }
 

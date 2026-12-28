@@ -2,50 +2,49 @@ package com.msd.wiz.wizsulawesiselatan.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// WIZ Official Brand Palette - Emerald & Warm Orange/Gold (Material You Specs)
-val WizPrimaryGreen = Color(0xFF006E54)       // Deep WIZ Emerald/Teal Green
-val WizPrimaryGreenLight = Color(0xFF008967)  // Bright Emerald
-val WizPrimaryGreenDark = Color(0xFF004D3A)   // Dark Green
-val WizPrimaryContainer = Color(0xFFD0F8E8)  // Soft Emerald Mint tint
+// WIZ Official Brand Palette - Refined Modern Emerald & Warm Amber/Gold
+val WizPrimaryGreen = Color(0xFF006B52)       // Rich Deep Emerald
+val WizPrimaryGreenLight = Color(0xFF0D8A6B)  // Luminous Emerald
+val WizPrimaryGreenDark = Color(0xFF004535)   // Deep Forest Emerald
+val WizPrimaryContainer = Color(0xFFD6F5E9)   // Crisp Soft Mint Tint
 val WizOnPrimaryContainer = Color(0xFF002117)
 
-val WizOrangeAccent = Color(0xFFF28B15)       // WIZ Warm Orange
-val WizOrangeLight = Color(0xFFFFB056)        // Soft Orange
-val WizOrangeDark = Color(0xFFC76C00)         // Deep Amber
-val WizOrangeContainer = Color(0xFFFFDCC1)    // Soft Amber tint
-val WizOnOrangeContainer = Color(0xFF301400)
+val WizOrangeAccent = Color(0xFFF08A1A)       // Refined Warm Amber/Orange
+val WizOrangeLight = Color(0xFFFFB764)        // Soft Warm Glow
+val WizOrangeDark = Color(0xFFC46800)         // Deep Amber
+val WizOrangeContainer = Color(0xFFFFE5CC)    // Soft Peach-Amber Tint
+val WizOnOrangeContainer = Color(0xFF331600)
 
-val WizTertiarySage = Color(0xFF4C6358)       // Elegant Sage Green
-val WizTertiaryContainer = Color(0xFFCEE9DA)
+val WizTertiarySage = Color(0xFF456256)       // Elegant Sage
+val WizTertiaryContainer = Color(0xFFD2EBE0)
 val WizOnTertiaryContainer = Color(0xFF092017)
 
-// Light Theme Surface & Neutral Colors
-val WizTextDark = Color(0xFF191C1A)           // Charcoal Green
-val WizTextMuted = Color(0xFF53635C)          // Cool Slate Grey
-val WizBgLight = Color(0xFFF4FBF7)             // Ultra-Soft Mint Tinted Background
-val WizSurfaceLight = Color(0xFFFFFFFF)        // Pure White Surface
-val WizSurfaceContainerLow = Color(0xFFEFF5F1)
-val WizSurfaceContainer = Color(0xFFE9F0EC)
-val WizSurfaceContainerHigh = Color(0xFFE3EAE6)
-val WizSurfaceContainerHighest = Color(0xFFDDE4E0)
-val WizOutlineLight = Color(0xFF707973)
-val WizOutlineVariantLight = Color(0xFFC0C9C2)
+// Light Theme Surface & Neutral Colors (Crisp, airy & high contrast)
+val WizTextDark = Color(0xFF141B18)           // Deep Charcoal Emerald
+val WizTextMuted = Color(0xFF56665F)          // Refined Slate Grey
+val WizBgLight = Color(0xFFF6F9F7)            // Airy Off-White with subtle sage hint
+val WizSurfaceLight = Color(0xFFFFFFFF)       // Pure White Card Surface
+val WizSurfaceContainerLow = Color(0xFFF1F5F3)
+val WizSurfaceContainer = Color(0xFFECF1EE)
+val WizSurfaceContainerHigh = Color(0xFFE5ECE8)
+val WizSurfaceContainerHighest = Color(0xFFDDE5E1)
+val WizOutlineLight = Color(0xFF6F7B75)
+val WizOutlineVariantLight = Color(0xFFD4DDD8)
 
-// Dark Theme Colors
-val WizDarkBg = Color(0xFF0F1513)
-val WizDarkSurface = Color(0xFF131D19)
-val WizDarkSurfaceContainerLow = Color(0xFF172420)
-val WizDarkSurfaceContainer = Color(0xFF1C2B26)
-val WizDarkSurfaceContainerHigh = Color(0xFF22342E)
-val WizDarkSurfaceContainerHighest = Color(0xFF2B3F38)
-val WizDarkSurfaceVariant = Color(0xFF23322C)
-val WizDarkTextPrimary = Color(0xFFE1E4E1)
-val WizDarkTextMuted = Color(0xFFA0A9A3)
-val WizDarkOutline = Color(0xFF8A938C)
-val WizDarkOutlineVariant = Color(0xFF404943)
+// Dark Theme Colors (Deep Obsidian Emerald - comfortable for eyes)
+val WizDarkBg = Color(0xFF0B110F)
+val WizDarkSurface = Color(0xFF111A17)
+val WizDarkSurfaceContainerLow = Color(0xFF141F1B)
+val WizDarkSurfaceContainer = Color(0xFF182520)
+val WizDarkSurfaceContainerHigh = Color(0xFF1F2F29)
+val WizDarkSurfaceContainerHighest = Color(0xFF273A33)
+val WizDarkSurfaceVariant = Color(0xFF1F2D27)
+val WizDarkTextPrimary = Color(0xFFE8EEEC)
+val WizDarkTextMuted = Color(0xFF9FB0A9)
+val WizDarkOutline = Color(0xFF7D8C85)
+val WizDarkOutlineVariant = Color(0xFF31403A)
 
 // Expressive Accents & Gradients
-val WizGradientStart = Color(0xFF006E54)
-val WizGradientEnd = Color(0xFF009C76)
-val WizGoldAccent = Color(0xFFFFC107)
-
+val WizGradientStart = Color(0xFF004D3B)
+val WizGradientEnd = Color(0xFF0D8A6B)
+val WizGoldAccent = Color(0xFFFFC845)

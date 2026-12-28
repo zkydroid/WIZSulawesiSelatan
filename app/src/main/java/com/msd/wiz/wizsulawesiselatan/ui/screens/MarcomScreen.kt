@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.msd.wiz.wizsulawesiselatan.data.model.MarcomCampaign
@@ -42,8 +43,7 @@ import com.msd.wiz.wizsulawesiselatan.data.model.MarcomContentAsset
 import com.msd.wiz.wizsulawesiselatan.data.model.ZiscoConsultantProfile
 import com.msd.wiz.wizsulawesiselatan.data.model.ZiscoDonaturBinaan
 import com.msd.wiz.wizsulawesiselatan.data.model.ZiscoEdukasiAsset
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
+import com.msd.wiz.wizsulawesiselatan.ui.components.LocalBottomNavHeight
 import com.msd.wiz.wizsulawesiselatan.ui.viewmodel.WizViewModel
 import java.text.NumberFormat
 import java.util.Locale
@@ -73,7 +73,7 @@ fun MarcomScreen(viewModel: WizViewModel) {
                 .fillMaxWidth()
                 .padding(16.dp),
             shape = RoundedCornerShape(20.dp),
-            color = WizPrimaryGreen,
+            color = MaterialTheme.colorScheme.primary,
             shadowElevation = 6.dp
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -83,11 +83,11 @@ fun MarcomScreen(viewModel: WizViewModel) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Campaign, contentDescription = null, tint = WizOrangeAccent, modifier = Modifier.size(24.dp))
+                        Icon(Icons.Default.Campaign, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(24.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Marketing & Komunikasi Hub", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 15.sp)
+                        Text("Marketing & Komunikasi Hub", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary, fontSize = 15.sp)
                     }
-                    Text("WIZ Sulsel", fontSize = 12.sp, color = WizOrangeAccent, fontWeight = FontWeight.Bold)
+                    Text("WIZ Sulsel", fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -97,18 +97,18 @@ fun MarcomScreen(viewModel: WizViewModel) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column {
-                        Text("Estimasi Jangkauan", fontSize = 11.sp, color = Color.White.copy(alpha = 0.85f))
-                        Text("88.000+ Orang", fontWeight = FontWeight.Black, fontSize = 15.sp, color = Color.White)
+                        Text("Estimasi Jangkauan", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
+                        Text("88.000+ Orang", fontWeight = FontWeight.Black, fontSize = 15.sp, color = MaterialTheme.colorScheme.onPrimary)
                     }
 
                     Column {
-                        Text("Konversi Donasi", fontSize = 11.sp, color = Color.White.copy(alpha = 0.85f))
-                        Text(currencyFormat.format(352000000.0), fontWeight = FontWeight.Black, fontSize = 15.sp, color = WizOrangeAccent)
+                        Text("Konversi Donasi", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
+                        Text(currencyFormat.format(352000000.0), fontWeight = FontWeight.Black, fontSize = 15.sp, color = MaterialTheme.colorScheme.secondary)
                     }
 
                     Column {
-                        Text("Muzakki ZISCO", fontSize = 11.sp, color = Color.White.copy(alpha = 0.85f))
-                        Text("${ziscoProfile.jumlahDonaturBinaan} Binaan", fontWeight = FontWeight.Black, fontSize = 15.sp, color = Color.White)
+                        Text("Muzakki ZISCO", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f))
+                        Text("${ziscoProfile.jumlahDonaturBinaan} Binaan", fontWeight = FontWeight.Black, fontSize = 15.sp, color = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
             }
@@ -118,7 +118,7 @@ fun MarcomScreen(viewModel: WizViewModel) {
         ScrollableTabRow(
             selectedTabIndex = activeTab,
             containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = WizPrimaryGreen,
+            contentColor = MaterialTheme.colorScheme.primary,
             edgePadding = 16.dp
         ) {
             Tab(
@@ -204,13 +204,14 @@ private fun ZiscoHubContent(
     onShowSnackbar: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val bottomNavHeight = LocalBottomNavHeight.current
     var activeZiscoSubTab by remember { mutableStateOf(0) } // 0: Penghimpunan, 1: Edukasi, 2: Pendampingan
 
     val fundraisingProgress = (profile.terkumpulFundraising / profile.targetFundraising).coerceIn(0.0, 1.0).toFloat()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomNavHeight + 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // ZISCO Identity & Fundraising Progress Banner
@@ -220,7 +221,7 @@ private fun ZiscoHubContent(
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 4.dp,
-                border = androidx.compose.foundation.BorderStroke(1.dp, WizPrimaryGreen.copy(alpha = 0.2f))
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -231,30 +232,30 @@ private fun ZiscoHubContent(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Surface(
                                 shape = CircleShape,
-                                color = WizOrangeAccent,
+                                color = MaterialTheme.colorScheme.secondary,
                                 modifier = Modifier.size(36.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Default.Person, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.size(20.dp))
                                 }
                             }
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
-                                Text(text = profile.nama, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = WizPrimaryGreen)
+                                Text(text = profile.nama, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                                 Text(text = "Konsultan ZISCO • ${profile.geraiPenugasan}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
 
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = WizPrimaryGreen.copy(alpha = 0.12f)
+                            color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
                                 text = profile.kodeReferral,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = WizPrimaryGreen
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
                     }
@@ -270,8 +271,8 @@ private fun ZiscoHubContent(
                             .fillMaxWidth()
                             .height(7.dp)
                             .clip(CircleShape),
-                        color = WizOrangeAccent,
-                        trackColor = WizPrimaryGreen.copy(alpha = 0.15f)
+                        color = MaterialTheme.colorScheme.secondary,
+                        trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
@@ -280,7 +281,7 @@ private fun ZiscoHubContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(text = "Terkumpul: ${currencyFormat.format(profile.terkumpulFundraising)}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                        Text(text = "Terkumpul: ${currencyFormat.format(profile.terkumpulFundraising)}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Text(text = "Target: ${currencyFormat.format(profile.targetFundraising)}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -292,7 +293,7 @@ private fun ZiscoHubContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(WizPrimaryGreen.copy(alpha = 0.08f), shape = RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(14.dp))
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -300,10 +301,10 @@ private fun ZiscoHubContent(
                     onClick = { activeZiscoSubTab = 0 },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(10.dp),
-                    color = if (activeZiscoSubTab == 0) WizPrimaryGreen else Color.Transparent
+                    color = if (activeZiscoSubTab == 0) MaterialTheme.colorScheme.primary else Color.Transparent
                 ) {
                     Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                        Text("1. Penghimpunan", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (activeZiscoSubTab == 0) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("1. Penghimpunan", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (activeZiscoSubTab == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
 
@@ -311,10 +312,10 @@ private fun ZiscoHubContent(
                     onClick = { activeZiscoSubTab = 1 },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(10.dp),
-                    color = if (activeZiscoSubTab == 1) WizPrimaryGreen else Color.Transparent
+                    color = if (activeZiscoSubTab == 1) MaterialTheme.colorScheme.primary else Color.Transparent
                 ) {
                     Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                        Text("2. Edukasi ZIS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (activeZiscoSubTab == 1) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("2. Edukasi ZIS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (activeZiscoSubTab == 1) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
 
@@ -322,10 +323,10 @@ private fun ZiscoHubContent(
                     onClick = { activeZiscoSubTab = 2 },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(10.dp),
-                    color = if (activeZiscoSubTab == 2) WizPrimaryGreen else Color.Transparent
+                    color = if (activeZiscoSubTab == 2) MaterialTheme.colorScheme.primary else Color.Transparent
                 ) {
                     Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                        Text("3. Pendampingan", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (activeZiscoSubTab == 2) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("3. Pendampingan", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (activeZiscoSubTab == 2) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -342,7 +343,7 @@ private fun ZiscoHubContent(
                     shadowElevation = 3.dp
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Peran 1: Penghimpunan Dana (Fundraising)", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = WizPrimaryGreen)
+                        Text("Peran 1: Penghimpunan Dana (Fundraising)", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                         Text("Ajak masyarakat, pengusaha, dan instansi berzakat via QRIS & Link Referral ZISCO.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -356,7 +357,7 @@ private fun ZiscoHubContent(
                                     onShowSnackbar("Link Referral ZISCO '${profile.kodeReferral}' berhasil disalin!")
                                 },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -369,7 +370,7 @@ private fun ZiscoHubContent(
                                     onShowSnackbar("QRIS Digital ZISCO '${profile.nama}' diunduh!")
                                 },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = WizOrangeAccent),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Icon(Icons.Default.QrCode2, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -383,7 +384,15 @@ private fun ZiscoHubContent(
         } else if (activeZiscoSubTab == 1) {
             // ROLE 2: Edukasi & Penyadaran ZIS
             item {
-                Text("Peran 2: Edukasi & Penyadaran Masyarakat", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = WizPrimaryGreen)
+                Text("Peran 2: Edukasi & Penyadaran Masyarakat", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
+            }
+
+            if (edukasiList.isEmpty()) {
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        Text("Belum ada materi edukasi ZIS.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    }
+                }
             }
 
             items(edukasiList, key = { it.id }) { edu ->
@@ -401,17 +410,17 @@ private fun ZiscoHubContent(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = WizPrimaryGreen.copy(alpha = 0.12f)
+                                color = MaterialTheme.colorScheme.primaryContainer
                             ) {
-                                Text(edu.kualifikasiTarget, modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                                Text(edu.kualifikasiTarget, modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                             }
 
-                            Text(edu.tipeMedia, fontSize = 10.sp, color = WizOrangeAccent, fontWeight = FontWeight.Bold)
+                            Text(edu.tipeMedia, fontSize = 10.sp, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        Text(edu.judul, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = WizPrimaryGreen)
+                        Text(edu.judul, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
                         Text(edu.ringkasanNaskah, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
 
                         Spacer(modifier = Modifier.height(10.dp))
@@ -429,7 +438,7 @@ private fun ZiscoHubContent(
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                             shape = RoundedCornerShape(10.dp)
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(14.dp))
@@ -447,8 +456,16 @@ private fun ZiscoHubContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Peran 3: Pendampingan Donatur Binaan", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = WizPrimaryGreen)
-                    Text("Total: ${donaturBinaan.size} Donatur", fontSize = 11.sp, color = WizOrangeAccent, fontWeight = FontWeight.Bold)
+                    Text("Peran 3: Pendampingan Donatur Binaan", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Total: ${donaturBinaan.size} Donatur", fontSize = 11.sp, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            if (donaturBinaan.isEmpty()) {
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        Text("Belum ada donatur binaan.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    }
                 }
             }
 
@@ -466,13 +483,13 @@ private fun ZiscoHubContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(donatur.namaDonatur, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = WizPrimaryGreen)
+                                Text(donatur.namaDonatur, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                                 Text("${donatur.kategori} • ${donatur.lokasi}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
 
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (donatur.statusDonasiBulanIni == "Sudah Menunaikan") WizPrimaryGreen.copy(alpha = 0.15f) else WizOrangeAccent.copy(alpha = 0.2f)
+                                color = if (donatur.statusDonasiBulanIni == "Sudah Menunaikan") MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
@@ -481,7 +498,7 @@ private fun ZiscoHubContent(
                                     Icon(
                                         imageVector = if (donatur.statusDonasiBulanIni == "Sudah Menunaikan") Icons.Default.CheckCircle else Icons.Default.HourglassTop,
                                         contentDescription = null,
-                                        tint = if (donatur.statusDonasiBulanIni == "Sudah Menunaikan") WizPrimaryGreen else WizOrangeAccent,
+                                        tint = if (donatur.statusDonasiBulanIni == "Sudah Menunaikan") MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.size(12.dp)
                                     )
                                     Spacer(modifier = Modifier.width(3.dp))
@@ -489,7 +506,7 @@ private fun ZiscoHubContent(
                                         text = donatur.statusDonasiBulanIni,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (donatur.statusDonasiBulanIni == "Sudah Menunaikan") WizPrimaryGreen else WizOrangeAccent
+                                        color = if (donatur.statusDonasiBulanIni == "Sudah Menunaikan") MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                 }
                             }
@@ -502,7 +519,7 @@ private fun ZiscoHubContent(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = "Rutin: ${currencyFormat.format(donatur.nominalRutin)}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                            Text(text = "Rutin: ${currencyFormat.format(donatur.nominalRutin)}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
 
                             Button(
                                 onClick = {
@@ -514,7 +531,7 @@ private fun ZiscoHubContent(
                                         onShowSnackbar("Menghubungi Donatur Binaan ${donatur.namaDonatur}...")
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                                 shape = RoundedCornerShape(8.dp),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                             ) {
@@ -535,11 +552,20 @@ private fun CampaignListContent(
     campaigns: List<MarcomCampaign>,
     currencyFormat: NumberFormat
 ) {
+    val bottomNavHeight = LocalBottomNavHeight.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomNavHeight + 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (campaigns.isEmpty()) {
+            item {
+                Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                    Text("Belum ada kampanye aktif.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                }
+            }
+        }
+
         items(campaigns, key = { it.id }) { cmp ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -553,12 +579,12 @@ private fun CampaignListContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = cmp.judul, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = WizPrimaryGreen)
+                        Text(text = cmp.judul, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = WizPrimaryGreen.copy(alpha = 0.15f)
+                            color = MaterialTheme.colorScheme.primaryContainer
                         ) {
-                            Text(text = cmp.status, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                            Text(text = cmp.status, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                     }
 
@@ -572,12 +598,12 @@ private fun CampaignListContent(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.TrendingUp, contentDescription = null, tint = WizOrangeAccent, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.TrendingUp, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(text = "${cmp.estimasiJangkauan} Jangkauan", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
 
-                        Text(text = "Donasi: ${currencyFormat.format(cmp.konversiDonasi)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                        Text(text = "Donasi: ${currencyFormat.format(cmp.konversiDonasi)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -590,11 +616,20 @@ private fun AssetListContent(
     assets: List<MarcomContentAsset>,
     onDownload: (MarcomContentAsset) -> Unit
 ) {
+    val bottomNavHeight = LocalBottomNavHeight.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomNavHeight + 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (assets.isEmpty()) {
+            item {
+                Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                    Text("Belum ada materi promo.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                }
+            }
+        }
+
         items(assets, key = { it.id }) { asset ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -610,12 +645,12 @@ private fun AssetListContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = asset.judul, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = WizPrimaryGreen)
+                        Text(text = asset.judul, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                         Text(text = "${asset.tipe} • ${asset.fileFormat} (${asset.ukuranFile})", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     IconButton(onClick = { onDownload(asset) }) {
-                        Icon(Icons.Default.Download, contentDescription = "Download", tint = WizOrangeAccent)
+                        Icon(Icons.Default.Download, contentDescription = "Download", tint = MaterialTheme.colorScheme.secondary)
                     }
                 }
             }
@@ -629,21 +664,22 @@ private fun WaBroadcastContent(
     onMessageChange: (String) -> Unit,
     onSendBroadcast: () -> Unit
 ) {
+    val bottomNavHeight = LocalBottomNavHeight.current
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomNavHeight + 16.dp)
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            color = WizPrimaryGreen.copy(alpha = 0.08f)
+            color = MaterialTheme.colorScheme.surfaceContainerLow
         ) {
             Row(
                 modifier = Modifier.padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Message, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(24.dp))
+                Icon(Icons.Default.Message, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(text = "Fitur Simulasi WhatsApp Broadcast Donatur & Muzakki WIZ Sulsel", fontSize = 12.sp, fontWeight = FontWeight.Medium)
             }
@@ -658,7 +694,12 @@ private fun WaBroadcastContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                focusedLabelColor = MaterialTheme.colorScheme.primary
+            )
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -668,7 +709,7 @@ private fun WaBroadcastContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             shape = RoundedCornerShape(14.dp)
         ) {
             Icon(Icons.Default.Send, contentDescription = null)

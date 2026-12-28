@@ -5,6 +5,9 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.msd.wiz.wizsulawesiselatan.data.model.*
+import com.msd.wiz.wizsulawesiselatan.data.remote.DonaturMapper
+import com.msd.wiz.wizsulawesiselatan.data.remote.MustahikMapper
+import com.msd.wiz.wizsulawesiselatan.data.remote.ProgramMapper
 import com.msd.wiz.wizsulawesiselatan.data.remote.RetrofitClient
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.AmilData
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.UserData
@@ -89,6 +92,9 @@ class WizViewModel(
     private val _donaturCategoryFilter = MutableStateFlow("Semua")
     val donaturCategoryFilter: StateFlow<String> = _donaturCategoryFilter.asStateFlow()
 
+    private val _donaturTypeList = MutableStateFlow(listOf("Semua", "Individu", "Institusi", "Masjid", "Toko/Warung"))
+    val donaturTypeList: StateFlow<List<String>> = _donaturTypeList.asStateFlow()
+
     val filteredDonaturList: StateFlow<List<Donatur>> = combine(
         donaturList,
         _donaturSearchQuery,
@@ -140,6 +146,11 @@ class WizViewModel(
 
     private val _mustahikAsnafFilter = MutableStateFlow("Semua")
     val mustahikAsnafFilter: StateFlow<String> = _mustahikAsnafFilter.asStateFlow()
+
+    private val _asnafCategoryList = MutableStateFlow(
+        listOf("Semua", "Amil", "Fakir", "Fisabilillah", "Gharimin", "Ibnu Sabil", "Miskin", "Muallaf", "Riqab")
+    )
+    val asnafCategoryList: StateFlow<List<String>> = _asnafCategoryList.asStateFlow()
 
     val filteredMustahikList: StateFlow<List<Mustahik>> = combine(
         mustahikList,
@@ -520,6 +531,9 @@ class WizViewModel(
                     _amilProfile.value = result.data.amilPegawai
                     _profileError.value = result.data.profileError
                     _isLoggedIn.value = true
+                    refreshDonaturFromApi()
+                    refreshMustahikFromApi()
+                    refreshProgramDataFromApi()
                 }
                 is AuthResult.Error -> {
                     _isLoggedIn.value = false
@@ -581,6 +595,9 @@ class WizViewModel(
                     _selectedGeraiFilter.value = "Semua 21 Gerai Sulsel"
                     _selectedTab.value = MainTab.DATA_AMIL
                     _isLoggedIn.value = true
+                    refreshDonaturFromApi()
+                    refreshMustahikFromApi()
+                    refreshProgramDataFromApi()
 
                     val displayName = result.data.amilPegawai?.pribadi?.nama
                         ?: result.data.userData.attributes.name
@@ -621,6 +638,88 @@ class WizViewModel(
                 }
             }
             _isProfileLoading.value = false
+        }
+    }
+
+    fun refreshDonaturFromApi() {
+        val authHeader = RetrofitClient.getTokenManager()?.getAuthorizationHeader() ?: return
+        viewModelScope.launch {
+            try {
+                val typeRes = RetrofitClient.apiService.getDonaturTypes(authHeader)
+                if (typeRes.isSuccessful && typeRes.body() != null) {
+                    val activeTypes = typeRes.body()!!.data
+                        .filter { it.attributes.isActive != false }
+                        .mapNotNull { it.attributes.name?.takeIf { n -> n.isNotBlank() } }
+                    if (activeTypes.isNotEmpty()) {
+                        _donaturTypeList.value = listOf("Semua") + activeTypes
+                    }
+                }
+            } catch (_: Exception) {
+                // Keep default list on network failure
+            }
+            try {
+                val response = RetrofitClient.apiService.getDonaturs(authHeader)
+                if (response.isSuccessful && response.body() != null) {
+                    val body = response.body()!!
+                    val mapped = DonaturMapper.toDomainList(body.data, body.included)
+                    repository.setDonaturList(mapped)
+                }
+            } catch (_: Exception) {
+                // Keep existing list on network failure
+            }
+        }
+    }
+
+    fun refreshMustahikFromApi() {
+        val authHeader = RetrofitClient.getTokenManager()?.getAuthorizationHeader() ?: return
+        viewModelScope.launch {
+            try {
+                val asnafRes = RetrofitClient.apiService.getAsnafCategories(authHeader)
+                if (asnafRes.isSuccessful && asnafRes.body() != null) {
+                    val activeAsnafs = asnafRes.body()!!.data
+                        .filter { it.attributes.isActive }
+                        .mapNotNull { it.attributes.name?.takeIf { n -> n.isNotBlank() } }
+                    if (activeAsnafs.isNotEmpty()) {
+                        _asnafCategoryList.value = listOf("Semua") + activeAsnafs
+                    }
+                }
+            } catch (_: Exception) {
+                // Keep default list on network failure
+            }
+            try {
+                val response = RetrofitClient.apiService.getMustahiks(authHeader)
+                if (response.isSuccessful && response.body() != null) {
+                    val body = response.body()!!
+                    val mapped = MustahikMapper.toDomainList(body.data)
+                    repository.setMustahikList(mapped)
+                }
+            } catch (_: Exception) {
+                // Keep existing list on network failure
+            }
+        }
+    }
+
+    fun refreshProgramDataFromApi() {
+        val authHeader = RetrofitClient.getTokenManager()?.getAuthorizationHeader() ?: return
+        viewModelScope.launch {
+            try {
+                val programRes = RetrofitClient.apiService.getPrograms(authHeader)
+                if (programRes.isSuccessful && programRes.body() != null) {
+                    val mapped = ProgramMapper.toProgramDomainList(programRes.body()!!.data)
+                    repository.setProgramList(mapped)
+                }
+            } catch (_: Exception) {
+                // Keep existing list on network failure
+            }
+            try {
+                val disbursementRes = RetrofitClient.apiService.getProgramDisbursements(authHeader)
+                if (disbursementRes.isSuccessful && disbursementRes.body() != null) {
+                    val mapped = ProgramMapper.toProposalDomainList(disbursementRes.body()!!.data)
+                    repository.setProposalList(mapped)
+                }
+            } catch (_: Exception) {
+                // Keep existing list on network failure
+            }
         }
     }
 

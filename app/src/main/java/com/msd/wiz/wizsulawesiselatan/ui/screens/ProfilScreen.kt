@@ -68,9 +68,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.AmilData
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.UserData
+import com.msd.wiz.wizsulawesiselatan.ui.components.LocalBottomNavHeight
 import com.msd.wiz.wizsulawesiselatan.ui.components.NetworkAvatarImage
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 import com.msd.wiz.wizsulawesiselatan.ui.viewmodel.WizViewModel
 
 @Composable
@@ -87,6 +86,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
     val isEditBerkasOpen by viewModel.isEditBerkasOpen.collectAsState()
 
     var selectedProfileTab by remember { mutableStateOf(0) } // 0: Pribadi, 1: Keluarga, 2: Pendidikan, 3: Berkas
+    val bottomNavHeight = LocalBottomNavHeight.current
 
     LaunchedEffect(apiAmilData) {
         if (apiAmilData == null && !isProfileLoading && profileError == null) {
@@ -117,9 +117,9 @@ fun ProfilScreen(viewModel: WizViewModel) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(width = 1.dp, color = WizOrangeAccent, shape = RoundedCornerShape(24.dp)),
+                .border(width = 1.dp, color = MaterialTheme.colorScheme.secondary, shape = RoundedCornerShape(24.dp)),
             shape = RoundedCornerShape(24.dp),
-            color = WizPrimaryGreen,
+            color = MaterialTheme.colorScheme.primary,
             shadowElevation = 8.dp
         ) {
             Box(
@@ -130,7 +130,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                 Icon(
                     imageVector = Icons.Default.VerifiedUser,
                     contentDescription = "Verified Amil",
-                    tint = WizOrangeAccent,
+                    tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier
                         .size(24.dp)
                         .align(Alignment.TopStart)
@@ -147,13 +147,13 @@ fun ProfilScreen(viewModel: WizViewModel) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                     } else {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Muat Ulang Profil dari Server",
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -169,7 +169,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = WizOrangeAccent,
+                            color = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier
                                 .size(76.dp)
                                 .clip(CircleShape)
@@ -178,14 +178,14 @@ fun ProfilScreen(viewModel: WizViewModel) {
                                 imageUrl = displayAvatarUrl,
                                 contentDescription = displayName,
                                 modifier = Modifier.fillMaxSize(),
-                                placeholderTint = Color.White,
+                                placeholderTint = MaterialTheme.colorScheme.onSecondary,
                                 placeholderSize = 42.dp
                             )
                         }
 
                         Surface(
                             shape = CircleShape,
-                            color = WizPrimaryGreen,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .size(26.dp)
                                 .clickable { viewModel.showSnackbar("Foto profil diambil dari data Amil server.") },
@@ -195,7 +195,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                                 Icon(
                                     imageVector = Icons.Default.PhotoCamera,
                                     contentDescription = "Foto Profil",
-                                    tint = Color.White,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(14.dp)
                                 )
                             }
@@ -208,7 +208,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                         text = displayName,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         textAlign = TextAlign.Center
                     )
 
@@ -218,7 +218,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                         text = displayRoleTitle,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color.White.copy(alpha = 0.95f),
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.95f),
                         textAlign = TextAlign.Center
                     )
 
@@ -226,7 +226,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                         Spacer(modifier = Modifier.height(2.dp))
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = Color.White.copy(alpha = 0.25f),
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.25f),
                             modifier = Modifier.padding(vertical = 3.dp)
                         ) {
                             Text(
@@ -234,7 +234,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     }
@@ -243,7 +243,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                         text = "Kode: $displayCode • ID #${apiAmilData?.id ?: "-"}",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = WizOrangeAccent,
+                        color = MaterialTheme.colorScheme.secondary,
                         textAlign = TextAlign.Center
                     )
 
@@ -251,18 +251,18 @@ fun ProfilScreen(viewModel: WizViewModel) {
 
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = WizOrangeAccent
+                        color = MaterialTheme.colorScheme.secondary
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.HomeWork, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+                            Icon(Icons.Default.HomeWork, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.size(12.dp))
                             Spacer(modifier = Modifier.width(5.dp))
                             Text(
                                 text = "Status: $displayStatus",
                                 fontSize = 11.sp,
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onSecondary,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -290,7 +290,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                         text = "Data Pegawai Amil WIZ",
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
-                        color = WizPrimaryGreen
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     IconButton(
@@ -302,13 +302,13 @@ fun ProfilScreen(viewModel: WizViewModel) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
                                 strokeWidth = 2.dp,
-                                color = WizPrimaryGreen
+                                color = MaterialTheme.colorScheme.primary
                             )
                         } else {
                             Icon(
                                 imageVector = Icons.Default.Refresh,
                                 contentDescription = "Sinkronkan Profil dari Server",
-                                tint = WizPrimaryGreen,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -325,7 +325,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                                 .padding(vertical = 28.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            CircularProgressIndicator(color = WizPrimaryGreen)
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
                                 text = "Memuat data profil Amil dari API...",
@@ -350,7 +350,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                             Spacer(modifier = Modifier.height(12.dp))
                             Button(
                                 onClick = { viewModel.refreshAmilProfile() },
-                                colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                                 shape = RoundedCornerShape(10.dp)
                             ) {
                                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -363,8 +363,8 @@ fun ProfilScreen(viewModel: WizViewModel) {
                         val currentApiAmil = apiAmilData!!
                         ScrollableTabRow(
                             selectedTabIndex = selectedProfileTab,
-                            containerColor = WizPrimaryGreen.copy(alpha = 0.08f),
-                            contentColor = WizPrimaryGreen,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            contentColor = MaterialTheme.colorScheme.primary,
                             edgePadding = 8.dp
                         ) {
                             Tab(
@@ -432,7 +432,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
             text = "Pengaturan & Fitur Amil",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = WizPrimaryGreen,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -479,14 +479,14 @@ fun ProfilScreen(viewModel: WizViewModel) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = WizPrimaryGreen.copy(alpha = 0.12f),
+                            color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.size(40.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.Fingerprint,
                                     contentDescription = null,
-                                    tint = WizPrimaryGreen
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
@@ -503,8 +503,8 @@ fun ProfilScreen(viewModel: WizViewModel) {
                         checked = isBiometricEnabled,
                         onCheckedChange = { viewModel.toggleBiometricSetting(it) },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = WizPrimaryGreen,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
                             uncheckedThumbColor = MaterialTheme.colorScheme.outline,
                             uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
                         )
@@ -524,12 +524,12 @@ fun ProfilScreen(viewModel: WizViewModel) {
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
             shape = RoundedCornerShape(14.dp)
         ) {
-            Icon(Icons.Default.Logout, contentDescription = null, tint = Color.White)
+            Icon(Icons.Default.Logout, contentDescription = null, tint = MaterialTheme.colorScheme.onError)
             Spacer(modifier = Modifier.width(8.dp))
             Text("Keluar dari Aplikasi Amil", fontWeight = FontWeight.Bold)
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(bottomNavHeight + 16.dp))
     }
 
     // Individual Section Edit Dialogs (when profile is loaded)
@@ -595,7 +595,7 @@ private fun PribadiTabContent(
                     text = "• [${addr.addressType}$primaryTag] ${addr.address}$postal",
                     fontSize = 13.sp,
                     fontWeight = if (addr.isPrimary) FontWeight.Bold else FontWeight.Medium,
-                    color = if (addr.isPrimary) WizPrimaryGreen else MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(vertical = 2.dp)
                 )
             }
@@ -613,7 +613,7 @@ private fun PribadiTabContent(
         Button(
             onClick = onEdit,
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             shape = RoundedCornerShape(10.dp),
             contentPadding = PaddingValues(vertical = 6.dp)
         ) {
@@ -644,7 +644,7 @@ private fun KeluargaTabContent(apiAmilData: AmilData, onEdit: () -> Unit) {
             val others = members.filter { it != spouse }
             if (others.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Anggota Keluarga / Anak:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+                Text("Anggota Keluarga / Anak:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 others.forEachIndexed { index, member ->
                     val dob = member.dateOfBirth?.let { " (Lahir: $it)" } ?: ""
                     val rel = member.relationshipType.replaceFirstChar { it.uppercase() }
@@ -668,7 +668,7 @@ private fun KeluargaTabContent(apiAmilData: AmilData, onEdit: () -> Unit) {
         Button(
             onClick = onEdit,
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             shape = RoundedCornerShape(10.dp),
             contentPadding = PaddingValues(vertical = 6.dp)
         ) {
@@ -685,7 +685,7 @@ private fun PendidikanTabContent(apiAmilData: AmilData, onEdit: () -> Unit) {
         .sortedByDescending { it.graduationYear ?: 0 }
     Column {
         if (educations.isNotEmpty()) {
-            Text("Riwayat Pendidikan:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WizPrimaryGreen)
+            Text("Riwayat Pendidikan:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Spacer(modifier = Modifier.height(4.dp))
             educations.forEachIndexed { index, edu ->
                 ProfileInfoRow(
@@ -707,7 +707,7 @@ private fun PendidikanTabContent(apiAmilData: AmilData, onEdit: () -> Unit) {
         Button(
             onClick = onEdit,
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             shape = RoundedCornerShape(10.dp),
             contentPadding = PaddingValues(vertical = 6.dp)
         ) {
@@ -754,7 +754,7 @@ private fun BerkasTabContent(apiAmilData: AmilData, onEdit: () -> Unit) {
         Button(
             onClick = onEdit,
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             shape = RoundedCornerShape(10.dp),
             contentPadding = PaddingValues(vertical = 6.dp)
         ) {
@@ -769,7 +769,7 @@ private fun BerkasTabContent(apiAmilData: AmilData, onEdit: () -> Unit) {
 private fun ProfileInfoRow(label: String, value: String, isBold: Boolean = false) {
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
         Text(text = label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(text = value, fontSize = 13.sp, fontWeight = if (isBold) FontWeight.Bold else FontWeight.Medium, color = if (isBold) WizPrimaryGreen else MaterialTheme.colorScheme.onSurface)
+        Text(text = value, fontSize = 13.sp, fontWeight = if (isBold) FontWeight.Bold else FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -794,11 +794,11 @@ private fun ProfileMenuItem(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = WizPrimaryGreen.copy(alpha = 0.12f),
+                    color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.size(40.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(imageVector = icon, contentDescription = null, tint = WizPrimaryGreen)
+                        Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     }
                 }
 

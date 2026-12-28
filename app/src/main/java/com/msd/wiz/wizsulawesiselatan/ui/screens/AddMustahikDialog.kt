@@ -17,7 +17,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -28,8 +27,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.msd.wiz.wizsulawesiselatan.data.model.DAFTAR_GERAI_SULSEL
 import com.msd.wiz.wizsulawesiselatan.data.model.Mustahik
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
-import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -65,7 +62,7 @@ fun AddMustahikDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .border(width = 1.dp, color = WizPrimaryGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(24.dp)),
+                .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(24.dp)),
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 16.dp
@@ -81,11 +78,11 @@ fun AddMustahikDialog(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = WizPrimaryGreen.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         modifier = Modifier.size(36.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.VolunteerActivism, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.VolunteerActivism, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         }
                     }
 
@@ -97,7 +94,7 @@ fun AddMustahikDialog(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
-                            color = WizPrimaryGreen
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "Registrasi data calon penerima manfaat Zakat WIZ Sulsel",
@@ -135,7 +132,7 @@ fun AddMustahikDialog(
                         validationError = null
                     },
                     label = { Text("Nama Lengkap Mustahik *", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -148,7 +145,7 @@ fun AddMustahikDialog(
                     value = nik,
                     onValueChange = { newValue: String -> nik = newValue.filter { char -> char.isDigit() } },
                     label = { Text("NIK Mustahik *", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -167,7 +164,7 @@ fun AddMustahikDialog(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Gerai WIZ Wilayah *", fontSize = 12.sp) },
-                        leadingIcon = { Icon(Icons.Default.HomeWork, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                        leadingIcon = { Icon(Icons.Default.HomeWork, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isGeraiDropdownExpanded) },
                         modifier = Modifier
                             .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -233,7 +230,7 @@ fun AddMustahikDialog(
                     value = alamat,
                     onValueChange = { newValue: String -> alamat = newValue },
                     label = { Text("Alamat Tempat Tinggal", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.Home, contentDescription = null, tint = WizPrimaryGreen, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Home, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 )
@@ -245,7 +242,7 @@ fun AddMustahikDialog(
                     value = totalBantuanText,
                     onValueChange = { newValue: String -> totalBantuanText = newValue.filter { char -> char.isDigit() } },
                     label = { Text("Estimasi Nominal Bantuan (Rp) *", fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = WizOrangeAccent, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Money, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -294,7 +291,7 @@ fun AddMustahikDialog(
                             onSave(newMustahik)
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text("Daftarkan")

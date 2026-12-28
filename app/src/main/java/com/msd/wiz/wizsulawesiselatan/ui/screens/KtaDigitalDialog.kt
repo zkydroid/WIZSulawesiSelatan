@@ -79,14 +79,14 @@ fun KtaDigitalDialog(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = WizPrimaryGreen.copy(alpha = 0.12f),
+                            color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.size(36.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.Badge,
                                     contentDescription = null,
-                                    tint = WizPrimaryGreen,
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -98,7 +98,7 @@ fun KtaDigitalDialog(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
-                                color = WizPrimaryGreen,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -123,7 +123,7 @@ fun KtaDigitalDialog(
                         Icon(
                             imageVector = Icons.Default.FlipCameraAndroid,
                             contentDescription = "Putar Kartu",
-                            tint = WizOrangeAccent,
+                            tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -131,7 +131,7 @@ fun KtaDigitalDialog(
                             text = if (isFrontCard) "Sisi Belakang" else "Sisi Depan",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = WizOrangeAccent,
+                            color = MaterialTheme.colorScheme.secondary,
                             maxLines = 1
                         )
                     }
@@ -479,7 +479,7 @@ fun KtaDigitalDialog(
                     Button(
                         onClick = onDownload,
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = WizPrimaryGreen),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
