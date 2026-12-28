@@ -34,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -54,14 +53,13 @@ fun WizTopBar(
     onNotificationClick: () -> Unit = {}
 ) {
     Surface(
-        shadowElevation = 10.dp,
-        shape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp),
+        shadowElevation = 8.dp,
+        shape = RoundedCornerShape(0.dp),
         color = Color.Transparent
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp))
                 .background(
                     brush = Brush.linearGradient(
                         colors = listOf(
