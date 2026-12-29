@@ -296,33 +296,30 @@ fun ProgramScreen(viewModel: WizViewModel) {
                     }
 
                     val fabBottomPadding by animateDpAsState(
-                        targetValue = if (isBottomNavVisible) 88.dp else 16.dp,
-                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                        targetValue = if (isBottomNavVisible) 104.dp else 20.dp,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioLowBouncy,
+                            stiffness = Spring.StiffnessLow
+                        ),
                         label = "FabBottomPaddingProg"
                     )
 
-                    // Floating Action Button at Bottom-Right Corner
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = isBottomNavVisible,
-                        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+                    // Floating Action Button at Bottom-Right Corner (Always visible, glides down when BottomNav hides)
+                    FloatingActionButton(
+                        onClick = { viewModel.openAjukanProgramDialog() },
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(end = 16.dp, bottom = fabBottomPadding)
+                            .padding(end = 16.dp, bottom = fabBottomPadding),
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     ) {
-                        FloatingActionButton(
-                            onClick = { viewModel.openAjukanProgramDialog() },
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.Add, contentDescription = "Ajukan")
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Ajukan Program", fontWeight = FontWeight.Bold)
-                            }
+                            Icon(Icons.Default.Add, contentDescription = "Ajukan")
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Ajukan Program", fontWeight = FontWeight.Bold)
                         }
                     }
                 }

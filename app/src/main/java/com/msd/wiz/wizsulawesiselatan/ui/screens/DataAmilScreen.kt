@@ -369,17 +369,17 @@ fun DataAmilScreen(viewModel: WizViewModel) {
             }
         }
 
-        // Animated Floating Action Button
+        // Always Visible Floating Action Button with Smooth Spring Glide
         val fabBottomPadding by animateDpAsState(
-            targetValue = if (isBottomNavVisible) 88.dp else 16.dp,
-            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+            targetValue = if (isBottomNavVisible) 104.dp else 20.dp,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessLow
+            ),
             label = "FabBottomPadding"
         )
 
-        AnimatedVisibility(
-            visible = isBottomNavVisible,
-            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+        Box(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 16.dp, bottom = fabBottomPadding)
