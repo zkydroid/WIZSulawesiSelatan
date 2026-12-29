@@ -8,9 +8,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CheckCircle
@@ -59,6 +63,74 @@ fun MarcomScreen(viewModel: WizViewModel) {
 
     var activeTab by remember { mutableStateOf(0) } // 0: ZISCO Hub, 1: Kampanye, 2: Materi Promo, 3: WA Broadcast
     var broadcastText by remember { mutableStateOf("Assalamu'alaikum Warahmatullahi Wabarakatuh.\nBapak/Ibu Donatur WIZ yang dirahmati Allah, berikut laporan penyaluran Zakat & Infak WIZ Sulawesi Selatan bulan ini...") }
+
+    val lazyListState0 = rememberLazyListState()
+    val lazyListState1 = rememberLazyListState()
+    val lazyListState2 = rememberLazyListState()
+    val scrollState3 = rememberScrollState()
+
+    LaunchedEffect(lazyListState0) {
+        var prevIndex = 0
+        var prevOffset = 0
+        snapshotFlow { Pair(lazyListState0.firstVisibleItemIndex, lazyListState0.firstVisibleItemScrollOffset) }
+            .collect { statePair ->
+                val index = statePair.first
+                val offset = statePair.second
+                if (index > prevIndex || (index == prevIndex && offset > prevOffset + 30)) {
+                    viewModel.setBottomNavVisible(false)
+                } else if (index < prevIndex || (index == prevIndex && offset < prevOffset - 30) || index == 0) {
+                    viewModel.setBottomNavVisible(true)
+                }
+                prevIndex = index
+                prevOffset = offset
+            }
+    }
+
+    LaunchedEffect(lazyListState1) {
+        var prevIndex = 0
+        var prevOffset = 0
+        snapshotFlow { Pair(lazyListState1.firstVisibleItemIndex, lazyListState1.firstVisibleItemScrollOffset) }
+            .collect { statePair ->
+                val index = statePair.first
+                val offset = statePair.second
+                if (index > prevIndex || (index == prevIndex && offset > prevOffset + 30)) {
+                    viewModel.setBottomNavVisible(false)
+                } else if (index < prevIndex || (index == prevIndex && offset < prevOffset - 30) || index == 0) {
+                    viewModel.setBottomNavVisible(true)
+                }
+                prevIndex = index
+                prevOffset = offset
+            }
+    }
+
+    LaunchedEffect(lazyListState2) {
+        var prevIndex = 0
+        var prevOffset = 0
+        snapshotFlow { Pair(lazyListState2.firstVisibleItemIndex, lazyListState2.firstVisibleItemScrollOffset) }
+            .collect { statePair ->
+                val index = statePair.first
+                val offset = statePair.second
+                if (index > prevIndex || (index == prevIndex && offset > prevOffset + 30)) {
+                    viewModel.setBottomNavVisible(false)
+                } else if (index < prevIndex || (index == prevIndex && offset < prevOffset - 30) || index == 0) {
+                    viewModel.setBottomNavVisible(true)
+                }
+                prevIndex = index
+                prevOffset = offset
+            }
+    }
+
+    LaunchedEffect(scrollState3) {
+        var prevVal = 0
+        snapshotFlow { scrollState3.value }.collect { currentVal ->
+            if (currentVal > prevVal + 24) {
+                viewModel.setBottomNavVisible(false)
+            } else if (currentVal < prevVal - 24 || currentVal <= 10) {
+                viewModel.setBottomNavVisible(true)
+            }
+            prevVal = currentVal
+        }
+    }
 
     val currencyFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
 
@@ -181,13 +253,23 @@ fun MarcomScreen(viewModel: WizViewModel) {
                     donaturBinaan = ziscoDonaturBinaan,
                     edukasiList = ziscoEdukasiList,
                     currencyFormat = currencyFormat,
+                    listState = lazyListState0,
                     onShowSnackbar = { viewModel.showSnackbar(it) }
                 )
-                1 -> CampaignListContent(campaigns = campaigns, currencyFormat = currencyFormat)
-                2 -> AssetListContent(assets = assets, onDownload = { viewModel.showSnackbar("Mengunduh asset promo '${it.judul}'...") })
+                1 -> CampaignListContent(
+                    campaigns = campaigns,
+                    currencyFormat = currencyFormat,
+                    listState = lazyListState1
+                )
+                2 -> AssetListContent(
+                    assets = assets,
+                    listState = lazyListState2,
+                    onDownload = { viewModel.showSnackbar("Mengunduh asset promo '${it.judul}'...") }
+                )
                 3 -> WaBroadcastContent(
                     messageText = broadcastText,
                     onMessageChange = { broadcastText = it },
+                    scrollState = scrollState3,
                     onSendBroadcast = { viewModel.showSnackbar("Broadcast pesan disebar ke 120 Donatur & Muzakki!") }
                 )
             }
@@ -201,6 +283,7 @@ private fun ZiscoHubContent(
     donaturBinaan: List<ZiscoDonaturBinaan>,
     edukasiList: List<ZiscoEdukasiAsset>,
     currencyFormat: NumberFormat,
+    listState: LazyListState,
     onShowSnackbar: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -210,6 +293,7 @@ private fun ZiscoHubContent(
     val fundraisingProgress = (profile.terkumpulFundraising / profile.targetFundraising).coerceIn(0.0, 1.0).toFloat()
 
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomNavHeight + 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -303,9 +387,14 @@ private fun ZiscoHubContent(
                     shape = RoundedCornerShape(10.dp),
                     color = if (activeZiscoSubTab == 0) MaterialTheme.colorScheme.primary else Color.Transparent
                 ) {
-                    Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                        Text("1. Penghimpunan", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (activeZiscoSubTab == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+                    Text(
+                        text = "1. Penghimpunan",
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (activeZiscoSubTab == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
 
                 Surface(
@@ -314,9 +403,14 @@ private fun ZiscoHubContent(
                     shape = RoundedCornerShape(10.dp),
                     color = if (activeZiscoSubTab == 1) MaterialTheme.colorScheme.primary else Color.Transparent
                 ) {
-                    Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                        Text("2. Edukasi ZIS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (activeZiscoSubTab == 1) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+                    Text(
+                        text = "2. Edukasi ZIS",
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (activeZiscoSubTab == 1) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
 
                 Surface(
@@ -325,16 +419,25 @@ private fun ZiscoHubContent(
                     shape = RoundedCornerShape(10.dp),
                     color = if (activeZiscoSubTab == 2) MaterialTheme.colorScheme.primary else Color.Transparent
                 ) {
-                    Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                        Text("3. Pendampingan", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (activeZiscoSubTab == 2) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+                    Text(
+                        text = "3. Pendampingan",
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (activeZiscoSubTab == 2) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
 
-        // Content based on selected ZISCO Role
+        // Sub-Tab Contents
         if (activeZiscoSubTab == 0) {
-            // ROLE 1: Penghimpunan Dana (Fundraising)
+            // ROLE 1: Penghimpunan Zakat/Infak & QRIS ZISCO
+            item {
+                Text("Peran 1: Penghimpunan Zakat, Infak & Sedekah", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
+            }
+
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -342,40 +445,59 @@ private fun ZiscoHubContent(
                     color = MaterialTheme.colorScheme.surface,
                     shadowElevation = 3.dp
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Peran 1: Penghimpunan Dana (Fundraising)", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Ajak masyarakat, pengusaha, dan instansi berzakat via QRIS & Link Referral ZISCO.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("QRIS Barcode ZISCO Resmi", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Default.QrCode2, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                        }
 
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.size(160.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.QrCode2, contentDescription = "QRIS ZISCO", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(120.dp))
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text("Kode Konsultan: ${profile.kodeReferral}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
+
+                        Spacer(modifier = Modifier.height(12.dp))
 
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Button(
-                                onClick = {
-                                    onShowSnackbar("Link Referral ZISCO '${profile.kodeReferral}' berhasil disalin!")
-                                },
+                            OutlinedButton(
+                                onClick = { onShowSnackbar("Link Referral '${profile.kodeReferral}' disalin!") },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(10.dp)
                             ) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Salin Link ZISCO", fontSize = 11.sp)
+                                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Salin Link", fontSize = 11.sp)
                             }
 
                             Button(
-                                onClick = {
-                                    onShowSnackbar("QRIS Digital ZISCO '${profile.nama}' diunduh!")
-                                },
+                                onClick = { onShowSnackbar("Membagikan QRIS ZISCO '${profile.nama}'...") },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary),
-                                shape = RoundedCornerShape(12.dp)
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+                                shape = RoundedCornerShape(10.dp)
                             ) {
-                                Icon(Icons.Default.QrCode2, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("QRIS ZISCO", fontSize = 11.sp)
+                                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(14.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Bagikan QRIS", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -448,8 +570,8 @@ private fun ZiscoHubContent(
                     }
                 }
             }
-        } else {
-            // ROLE 3: Pendampingan Donatur Binaan
+        } else if (activeZiscoSubTab == 2) {
+            // ROLE 3: Pendampingan Donatur & CRM
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -458,14 +580,6 @@ private fun ZiscoHubContent(
                 ) {
                     Text("Peran 3: Pendampingan Donatur Binaan", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
                     Text("Total: ${donaturBinaan.size} Donatur", fontSize = 11.sp, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
-                }
-            }
-
-            if (donaturBinaan.isEmpty()) {
-                item {
-                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text("Belum ada donatur binaan.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                    }
                 }
             }
 
@@ -482,9 +596,9 @@ private fun ZiscoHubContent(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column {
                                 Text(donatur.namaDonatur, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
-                                Text("${donatur.kategori} • ${donatur.lokasi}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Kategori: ${donatur.kategori} • ${donatur.lokasi}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
 
                             Surface(
@@ -492,7 +606,7 @@ private fun ZiscoHubContent(
                                 color = if (donatur.statusDonasiBulanIni == "Sudah Menunaikan") MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
@@ -550,10 +664,12 @@ private fun ZiscoHubContent(
 @Composable
 private fun CampaignListContent(
     campaigns: List<MarcomCampaign>,
-    currencyFormat: NumberFormat
+    currencyFormat: NumberFormat,
+    listState: LazyListState
 ) {
     val bottomNavHeight = LocalBottomNavHeight.current
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomNavHeight + 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -598,12 +714,16 @@ private fun CampaignListContent(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.TrendingUp, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Group, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(text = "${cmp.estimasiJangkauan} Jangkauan", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(text = "${cmp.estimasiJangkauan} Jangkauan", fontSize = 11.sp, fontWeight = FontWeight.Medium)
                         }
 
-                        Text(text = "Donasi: ${currencyFormat.format(cmp.konversiDonasi)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.TrendingUp, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(text = currencyFormat.format(cmp.konversiDonasi), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
+                        }
                     }
                 }
             }
@@ -614,10 +734,12 @@ private fun CampaignListContent(
 @Composable
 private fun AssetListContent(
     assets: List<MarcomContentAsset>,
+    listState: LazyListState,
     onDownload: (MarcomContentAsset) -> Unit
 ) {
     val bottomNavHeight = LocalBottomNavHeight.current
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomNavHeight + 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -625,7 +747,7 @@ private fun AssetListContent(
         if (assets.isEmpty()) {
             item {
                 Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                    Text("Belum ada materi promo.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    Text("Belum ada asset media promo.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
             }
         }
@@ -662,12 +784,14 @@ private fun AssetListContent(
 private fun WaBroadcastContent(
     messageText: String,
     onMessageChange: (String) -> Unit,
+    scrollState: androidx.compose.foundation.ScrollState,
     onSendBroadcast: () -> Unit
 ) {
     val bottomNavHeight = LocalBottomNavHeight.current
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(scrollState)
             .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomNavHeight + 16.dp)
     ) {
         Surface(
@@ -693,7 +817,7 @@ private fun WaBroadcastContent(
             label = { Text("Pesan Broadcast Amil") },
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
+                .height(180.dp),
             shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -709,12 +833,12 @@ private fun WaBroadcastContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
             shape = RoundedCornerShape(14.dp)
         ) {
-            Icon(Icons.Default.Send, contentDescription = null)
+            Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Sebar Broadcast Ke Donatur & Muzakki", fontWeight = FontWeight.Bold)
+            Text("Kirim Broadcast WA Ke All Donatur", fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
     }
 }

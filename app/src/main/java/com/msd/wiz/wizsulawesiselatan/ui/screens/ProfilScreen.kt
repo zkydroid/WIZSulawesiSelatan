@@ -58,6 +58,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -105,12 +106,26 @@ fun ProfilScreen(viewModel: WizViewModel) {
     val displayAvatarUrl = apiAmilData?.attributes?.avatarUrl
     val displayEmail = apiUserData?.attributes?.email ?: amilProfile?.email ?: "-"
 
+    val profileScrollState = rememberScrollState()
+
+    LaunchedEffect(profileScrollState) {
+        var prevVal = 0
+        snapshotFlow { profileScrollState.value }.collect { currentVal ->
+            if (currentVal > prevVal + 24) {
+                viewModel.setBottomNavVisible(false)
+            } else if (currentVal < prevVal - 24 || currentVal <= 10) {
+                viewModel.setBottomNavVisible(true)
+            }
+            prevVal = currentVal
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .verticalScroll(profileScrollState)
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomNavHeight + 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Amil Identity Card Header
