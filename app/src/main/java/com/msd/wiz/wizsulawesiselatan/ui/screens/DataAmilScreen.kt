@@ -106,20 +106,22 @@ fun DataAmilScreen(viewModel: WizViewModel) {
     val isBottomNavVisible by viewModel.isBottomNavVisible.collectAsState()
     val lazyListState = rememberLazyListState()
 
-    var previousIndex by remember { mutableIntStateOf(0) }
-    var previousScrollOffset by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(lazyListState.firstVisibleItemIndex, lazyListState.firstVisibleItemScrollOffset) {
-        val currentIndex = lazyListState.firstVisibleItemIndex
-        val currentOffset = lazyListState.firstVisibleItemScrollOffset
-
-        if (currentIndex > previousIndex || (currentIndex == previousIndex && currentOffset > previousScrollOffset + 12)) {
-            viewModel.setBottomNavVisible(false)
-        } else if (currentIndex < previousIndex || (currentIndex == previousIndex && currentOffset < previousScrollOffset - 12) || currentIndex == 0) {
-            viewModel.setBottomNavVisible(true)
+    LaunchedEffect(lazyListState) {
+        var prevIndex = 0
+        var prevOffset = 0
+        snapshotFlow {
+            Pair(lazyListState.firstVisibleItemIndex, lazyListState.firstVisibleItemScrollOffset)
+        }.collect { statePair ->
+            val index = statePair.first
+            val offset = statePair.second
+            if (index > prevIndex || (index == prevIndex && offset > prevOffset + 30)) {
+                viewModel.setBottomNavVisible(false)
+            } else if (index < prevIndex || (index == prevIndex && offset < prevOffset - 30) || index == 0) {
+                viewModel.setBottomNavVisible(true)
+            }
+            prevIndex = index
+            prevOffset = offset
         }
-        previousIndex = currentIndex
-        previousScrollOffset = currentOffset
     }
 
     Box(modifier = Modifier.fillMaxSize()) {

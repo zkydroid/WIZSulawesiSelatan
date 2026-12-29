@@ -11,20 +11,24 @@ import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.launch
 
 /**
- * Lightweight GPU-accelerated entrance animation for list items.
- * Uses graphicsLayer (alpha + translationY) so scrolling stays 60/120fps
- * without triggering extra measure/layout passes.
+ * Ultra-performance GPU-accelerated entrance animation for list items.
+ * Animates initial items smoothly, while subsequent items render instantly
+ * during fast fling/scrolling to guarantee 120Hz silky-smooth refresh rate.
  */
 fun Modifier.wizSmoothItemEntrance(
     index: Int,
-    durationMillis: Int = 300,
-    maxStaggerItems: Int = 6
+    durationMillis: Int = 220,
+    maxStaggerItems: Int = 5
 ): Modifier = composed {
+    if (index > maxStaggerItems) {
+        return@composed this
+    }
+
     val alpha = remember { Animatable(0f) }
-    val offsetY = remember { Animatable(24f) }
+    val offsetY = remember { Animatable(16f) }
 
     LaunchedEffect(Unit) {
-        val delayMs = (index.coerceAtMost(maxStaggerItems) * 35).toLong()
+        val delayMs = (index * 25).toLong()
         val spec = tween<Float>(
             durationMillis = durationMillis,
             delayMillis = delayMs.toInt(),

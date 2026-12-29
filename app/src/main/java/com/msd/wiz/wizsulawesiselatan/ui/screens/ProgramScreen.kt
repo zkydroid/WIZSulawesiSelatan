@@ -78,20 +78,22 @@ fun ProgramScreen(viewModel: WizViewModel) {
     val lazyListState1 = rememberLazyListState()
     val currentListState = if (activeProgramTab == 0) lazyListState0 else lazyListState1
 
-    var previousIndex by remember { mutableIntStateOf(0) }
-    var previousScrollOffset by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(currentListState.firstVisibleItemIndex, currentListState.firstVisibleItemScrollOffset) {
-        val currentIndex = currentListState.firstVisibleItemIndex
-        val currentOffset = currentListState.firstVisibleItemScrollOffset
-
-        if (currentIndex > previousIndex || (currentIndex == previousIndex && currentOffset > previousScrollOffset + 12)) {
-            viewModel.setBottomNavVisible(false)
-        } else if (currentIndex < previousIndex || (currentIndex == previousIndex && currentOffset < previousScrollOffset - 12) || currentIndex == 0) {
-            viewModel.setBottomNavVisible(true)
+    LaunchedEffect(currentListState) {
+        var prevIndex = 0
+        var prevOffset = 0
+        snapshotFlow {
+            Pair(currentListState.firstVisibleItemIndex, currentListState.firstVisibleItemScrollOffset)
+        }.collect { statePair ->
+            val index = statePair.first
+            val offset = statePair.second
+            if (index > prevIndex || (index == prevIndex && offset > prevOffset + 30)) {
+                viewModel.setBottomNavVisible(false)
+            } else if (index < prevIndex || (index == prevIndex && offset < prevOffset - 30) || index == 0) {
+                viewModel.setBottomNavVisible(true)
+            }
+            prevIndex = index
+            prevOffset = offset
         }
-        previousIndex = currentIndex
-        previousScrollOffset = currentOffset
     }
 
     val currencyFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
