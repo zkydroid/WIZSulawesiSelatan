@@ -79,7 +79,7 @@ val bottomNavItems = listOf(
     ),
     BottomNavItem(
         tab = MainTab.MARCOM,
-        title = "Marcom",
+        title = "Markom",
         selectedIcon = Icons.Filled.Campaign,
         unselectedIcon = Icons.Outlined.Campaign
     ),

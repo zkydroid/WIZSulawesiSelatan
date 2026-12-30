@@ -275,7 +275,14 @@ class WizViewModel(
 
     // Marcom Data
     val campaignList: StateFlow<List<MarcomCampaign>> = repository.campaignList
+    val isLoadingCampaigns: StateFlow<Boolean> = repository.isLoadingCampaigns
     val assetList: StateFlow<List<MarcomContentAsset>> = repository.assetList
+
+    fun fetchProgramCampaigns() {
+        viewModelScope.launch {
+            repository.fetchProgramCampaignsFromApi()
+        }
+    }
 
     // Dialog & Action States
     private val _editingDonatur = MutableStateFlow<Donatur?>(null)

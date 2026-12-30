@@ -2,6 +2,7 @@ package com.msd.wiz.wizsulawesiselatan.data.repository
 
 import com.msd.wiz.wizsulawesiselatan.data.model.*
 import com.msd.wiz.wizsulawesiselatan.data.remote.PickupScheduleMapper
+import com.msd.wiz.wizsulawesiselatan.data.remote.ProgramCampaignMapper
 import com.msd.wiz.wizsulawesiselatan.data.remote.RetrofitClient
 import com.msd.wiz.wizsulawesiselatan.data.remote.ZiscoContainerMapper
 import kotlinx.coroutines.Dispatchers
@@ -383,6 +384,31 @@ class WizRepository {
         )
     )
     val campaignList: StateFlow<List<MarcomCampaign>> = _campaignList.asStateFlow()
+
+    private val _isLoadingCampaigns = MutableStateFlow(false)
+    val isLoadingCampaigns: StateFlow<Boolean> = _isLoadingCampaigns.asStateFlow()
+
+    suspend fun fetchProgramCampaignsFromApi(): Result<List<MarcomCampaign>> {
+        val token = RetrofitClient.getTokenManager()?.getToken() ?: return Result.failure(Exception("No token"))
+        _isLoadingCampaigns.value = true
+        return try {
+            val response = RetrofitClient.apiService.getProgramCampaigns("Bearer $token")
+            if (response.isSuccessful && response.body() != null) {
+                val body = response.body()!!
+                val items = withContext(Dispatchers.Default) {
+                    ProgramCampaignMapper.mapResponseToDomain(body)
+                }
+                _campaignList.value = items
+                Result.success(items)
+            } else {
+                Result.failure(Exception("HTTP ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        } finally {
+            _isLoadingCampaigns.value = false
+        }
+    }
 
     private val _assetList = MutableStateFlow<List<MarcomContentAsset>>(
         listOf(

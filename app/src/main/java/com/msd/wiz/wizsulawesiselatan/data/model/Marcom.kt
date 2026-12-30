@@ -7,8 +7,12 @@ data class MarcomCampaign(
     val targetPlatform: String,
     val estimasiJangkauan: Int,
     val konversiDonasi: Double,
-    val status: String, // "Aktif", "Draft", "Selesai"
-    val tanggalMulai: String
+    val status: String, // "Berjalan", "Terjadwal", "Selesai", "Aktif"
+    val tanggalMulai: String,
+    val tanggalSelesai: String? = null,
+    val targetAmountFormatted: String? = null,
+    val programId: String? = null,
+    val description: String? = null
 )
 
 data class MarcomContentAsset(

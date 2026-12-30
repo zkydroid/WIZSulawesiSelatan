@@ -64,6 +64,7 @@ import java.util.Locale
 @Composable
 fun MarcomScreen(viewModel: WizViewModel) {
     val campaigns by viewModel.campaignList.collectAsState()
+    val isLoadingCampaigns by viewModel.isLoadingCampaigns.collectAsState()
     val assets by viewModel.assetList.collectAsState()
 
     val ziscoProfile = viewModel.ziscoProfile
@@ -84,6 +85,7 @@ fun MarcomScreen(viewModel: WizViewModel) {
     LaunchedEffect(Unit) {
         viewModel.fetchZiscoContainers()
         viewModel.fetchPickupSchedules()
+        viewModel.fetchProgramCampaigns()
     }
 
     LaunchedEffect(lazyListState0) {
@@ -278,6 +280,7 @@ fun MarcomScreen(viewModel: WizViewModel) {
                 )
                 1 -> CampaignListContent(
                     campaigns = campaigns,
+                    isLoading = isLoadingCampaigns,
                     currencyFormat = currencyFormat,
                     listState = lazyListState1
                 )
@@ -1381,6 +1384,7 @@ private fun ZiscoContainerCard(
 @Composable
 private fun CampaignListContent(
     campaigns: List<MarcomCampaign>,
+    isLoading: Boolean = false,
     currencyFormat: NumberFormat,
     listState: LazyListState
 ) {
@@ -1391,7 +1395,24 @@ private fun CampaignListContent(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomNavHeight + 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (campaigns.isEmpty()) {
+        item {
+            AnimatedVisibility(
+                visible = isLoading,
+                enter = fadeIn(tween(200)) + expandVertically(),
+                exit = fadeOut(tween(200)) + shrinkVertically()
+            ) {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                        .clip(RoundedCornerShape(4.dp)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                )
+            }
+        }
+
+        if (campaigns.isEmpty() && !isLoading) {
             item {
                 Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
                     Text("Belum ada kampanye aktif.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
@@ -1401,7 +1422,7 @@ private fun CampaignListContent(
 
         items(campaigns, key = { it.id }) { cmp ->
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().animateItem(),
                 shape = RoundedCornerShape(16.dp),
                 shadowElevation = 3.dp,
                 color = MaterialTheme.colorScheme.surface
@@ -1412,34 +1433,61 @@ private fun CampaignListContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = cmp.judul, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            text = cmp.judul,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
-                            Text(text = cmp.status, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text(
+                                text = cmp.status,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = "Kanal: ${cmp.targetPlatform}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        text = cmp.description ?: "Kanal: ${cmp.targetPlatform}",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
 
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Group, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.CalendarToday, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(text = "${cmp.estimasiJangkauan} Jangkauan", fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            val periode = if (!cmp.tanggalSelesai.isNullOrBlank()) {
+                                "${cmp.tanggalMulai} – ${cmp.tanggalSelesai}"
+                            } else {
+                                cmp.tanggalMulai
+                            }
+                            Text(text = periode, fontSize = 11.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.TrendingUp, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(text = currencyFormat.format(cmp.konversiDonasi), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
+                            Text(
+                                text = cmp.targetAmountFormatted ?: currencyFormat.format(cmp.konversiDonasi),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
                         }
                     }
                 }
