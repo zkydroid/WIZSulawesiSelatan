@@ -1,6 +1,7 @@
 package com.msd.wiz.wizsulawesiselatan.data.remote
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import okhttp3.Interceptor
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
@@ -23,7 +24,14 @@ object RetrofitClient {
         if (tokenManager == null) {
             synchronized(this) {
                 if (tokenManager == null) {
-                    tokenManager = TokenManager(context.applicationContext)
+                    val appContext = context.applicationContext
+                    tokenManager = TokenManager(appContext)
+                    val isDebuggable = (appContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+                    loggingInterceptor.level = if (isDebuggable) {
+                        HttpLoggingInterceptor.Level.BODY
+                    } else {
+                        HttpLoggingInterceptor.Level.NONE
+                    }
                 }
             }
         }
@@ -72,7 +80,7 @@ object RetrofitClient {
     }
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+        level = HttpLoggingInterceptor.Level.NONE
     }
 
     private val okHttpClient: OkHttpClient by lazy {

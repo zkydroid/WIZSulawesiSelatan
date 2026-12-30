@@ -1,11 +1,14 @@
 package com.msd.wiz.wizsulawesiselatan.data.repository
 
 import com.msd.wiz.wizsulawesiselatan.data.model.*
+import com.msd.wiz.wizsulawesiselatan.data.remote.PickupScheduleMapper
 import com.msd.wiz.wizsulawesiselatan.data.remote.RetrofitClient
 import com.msd.wiz.wizsulawesiselatan.data.remote.ZiscoContainerMapper
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 class WizRepository {
@@ -694,6 +697,290 @@ class WizRepository {
             }
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    // Pickup Schedules State (Jadwal Penjemputan API Data)
+    private val _pickupScheduleList = MutableStateFlow<List<PickupScheduleItem>>(
+        listOf(
+            PickupScheduleItem(
+                id = "3",
+                scheduledDateFormatted = "9 November 2026",
+                origin = "auto",
+                status = "completed",
+                displayStatus = "completed",
+                isOverdue = false,
+                completedAtFormatted = "9 November 2026, 09:00",
+                collectedAmountFormatted = "Rp. 0,-",
+                postponedReason = null,
+                isSystemPostponed = false,
+                createdAtFormatted = "10 Oktober 2026, 09:00",
+                containerId = "2",
+                containerCode = "PS-000002",
+                containerType = "Pundi Sedekah",
+                containerTypeRaw = "pundi",
+                donaturName = "Marwah Idris",
+                donaturCode = "DNR-144880",
+                geraiName = "WIZ Gerai Parepare",
+                amilFullName = "Irfan Maulana"
+            ),
+            PickupScheduleItem(
+                id = "10",
+                scheduledDateFormatted = "19 November 2026",
+                origin = "auto",
+                status = "completed",
+                displayStatus = "completed",
+                isOverdue = false,
+                completedAtFormatted = "19 November 2026, 09:00",
+                collectedAmountFormatted = "Rp. 480.000,-",
+                postponedReason = null,
+                isSystemPostponed = false,
+                createdAtFormatted = "20 Oktober 2026, 09:00",
+                containerId = "6",
+                containerCode = "KA-000002",
+                containerType = "Kotak Amal",
+                containerTypeRaw = "kotak_amal",
+                donaturName = "Warung Contoh Berkah",
+                donaturCode = "DNR-400599",
+                geraiName = "WIZ Gerai Parepare",
+                amilFullName = "Irfan Maulana"
+            ),
+            PickupScheduleItem(
+                id = "1",
+                scheduledDateFormatted = "24 November 2026",
+                origin = "auto",
+                status = "completed",
+                displayStatus = "completed",
+                isOverdue = false,
+                completedAtFormatted = "24 November 2026, 09:00",
+                collectedAmountFormatted = "Rp. 150.000,-",
+                postponedReason = null,
+                isSystemPostponed = false,
+                createdAtFormatted = "25 Oktober 2026, 09:00",
+                containerId = "1",
+                containerCode = "PS-000001",
+                containerType = "Pundi Sedekah",
+                containerTypeRaw = "pundi",
+                donaturName = "Ratna Dewi",
+                donaturCode = "DNR-554195",
+                geraiName = "WIZ Gerai Parepare",
+                amilFullName = "Irfan Maulana"
+            ),
+            PickupScheduleItem(
+                id = "4",
+                scheduledDateFormatted = "9 Desember 2026",
+                origin = "auto",
+                status = "scheduled",
+                displayStatus = "overdue",
+                isOverdue = true,
+                completedAtFormatted = null,
+                collectedAmountFormatted = null,
+                postponedReason = null,
+                isSystemPostponed = false,
+                createdAtFormatted = "9 November 2026, 09:00",
+                containerId = "2",
+                containerCode = "PS-000002",
+                containerType = "Pundi Sedekah",
+                containerTypeRaw = "pundi",
+                donaturName = "Marwah Idris",
+                donaturCode = "DNR-144880",
+                geraiName = "WIZ Gerai Parepare",
+                amilFullName = "Irfan Maulana"
+            ),
+            PickupScheduleItem(
+                id = "5",
+                scheduledDateFormatted = "14 Desember 2026",
+                origin = "auto",
+                status = "postponed",
+                displayStatus = "postponed",
+                isOverdue = false,
+                completedAtFormatted = null,
+                collectedAmountFormatted = null,
+                postponedReason = "Donatur sedang di luar kota",
+                isSystemPostponed = false,
+                createdAtFormatted = "14 November 2026, 09:00",
+                containerId = "3",
+                containerCode = "PS-000003",
+                containerType = "Pundi Sedekah",
+                containerTypeRaw = "pundi",
+                donaturName = "Ilham Saputra",
+                donaturCode = "DNR-320875",
+                geraiName = "WIZ Gerai Parepare",
+                amilFullName = "Irfan Maulana"
+            ),
+            PickupScheduleItem(
+                id = "8",
+                scheduledDateFormatted = "19 Desember 2026",
+                origin = "auto",
+                status = "completed",
+                displayStatus = "completed",
+                isOverdue = false,
+                completedAtFormatted = "19 Desember 2026, 09:00",
+                collectedAmountFormatted = "Rp. 1.250.000,-",
+                postponedReason = null,
+                isSystemPostponed = false,
+                createdAtFormatted = "19 November 2026, 09:00",
+                containerId = "5",
+                containerCode = "KA-000001",
+                containerType = "Kotak Amal",
+                containerTypeRaw = "kotak_amal",
+                donaturName = "Masjid Al-Contoh Parepare",
+                donaturCode = "DNR-565377",
+                geraiName = "WIZ Gerai Parepare",
+                amilFullName = "Irfan Maulana"
+            ),
+            PickupScheduleItem(
+                id = "11",
+                scheduledDateFormatted = "19 Desember 2026",
+                origin = "auto",
+                status = "scheduled",
+                displayStatus = "overdue",
+                isOverdue = true,
+                completedAtFormatted = null,
+                collectedAmountFormatted = null,
+                postponedReason = null,
+                isSystemPostponed = false,
+                createdAtFormatted = "19 November 2026, 09:00",
+                containerId = "6",
+                containerCode = "KA-000002",
+                containerType = "Kotak Amal",
+                containerTypeRaw = "kotak_amal",
+                donaturName = "Warung Contoh Berkah",
+                donaturCode = "DNR-400599",
+                geraiName = "WIZ Gerai Parepare",
+                amilFullName = "Irfan Maulana"
+            ),
+            PickupScheduleItem(
+                id = "2",
+                scheduledDateFormatted = "24 Desember 2026",
+                origin = "auto",
+                status = "scheduled",
+                displayStatus = "overdue",
+                isOverdue = true,
+                completedAtFormatted = null,
+                collectedAmountFormatted = null,
+                postponedReason = null,
+                isSystemPostponed = false,
+                createdAtFormatted = "24 November 2026, 09:00",
+                containerId = "1",
+                containerCode = "PS-000001",
+                containerType = "Pundi Sedekah",
+                containerTypeRaw = "pundi",
+                donaturName = "Ratna Dewi",
+                donaturCode = "DNR-554195",
+                geraiName = "WIZ Gerai Parepare",
+                amilFullName = "Irfan Maulana"
+            ),
+            PickupScheduleItem(
+                id = "6",
+                scheduledDateFormatted = "27 Desember 2026",
+                origin = "manual",
+                status = "scheduled",
+                displayStatus = "overdue",
+                isOverdue = true,
+                completedAtFormatted = null,
+                collectedAmountFormatted = null,
+                postponedReason = null,
+                isSystemPostponed = false,
+                createdAtFormatted = "14 Desember 2026, 09:00",
+                containerId = "3",
+                containerCode = "PS-000003",
+                containerType = "Pundi Sedekah",
+                containerTypeRaw = "pundi",
+                donaturName = "Ilham Saputra",
+                donaturCode = "DNR-320875",
+                geraiName = "WIZ Gerai Parepare",
+                amilFullName = "Irfan Maulana"
+            ),
+            PickupScheduleItem(
+                id = "7",
+                scheduledDateFormatted = "3 Januari 2027",
+                origin = "auto",
+                status = "postponed",
+                displayStatus = "postponed",
+                isOverdue = false,
+                completedAtFormatted = null,
+                collectedAmountFormatted = null,
+                postponedReason = "Pundi/Kotak ditarik",
+                isSystemPostponed = true,
+                createdAtFormatted = "4 Desember 2026, 09:00",
+                containerId = "4",
+                containerCode = "PS-000004",
+                containerType = "Pundi Sedekah",
+                containerTypeRaw = "pundi",
+                donaturName = "Hasan Basri",
+                donaturCode = "DNR-115105",
+                geraiName = "WIZ Gerai Parepare",
+                amilFullName = "Irfan Maulana"
+            ),
+            PickupScheduleItem(
+                id = "12",
+                scheduledDateFormatted = "3 Januari 2027",
+                origin = "auto",
+                status = "scheduled",
+                displayStatus = "scheduled",
+                isOverdue = false,
+                completedAtFormatted = null,
+                collectedAmountFormatted = null,
+                postponedReason = null,
+                isSystemPostponed = false,
+                createdAtFormatted = "4 Desember 2026, 09:00",
+                containerId = "7",
+                containerCode = "KA-000003",
+                containerType = "Kotak Amal",
+                containerTypeRaw = "kotak_amal",
+                donaturName = "PT Contoh Niaga Makassar",
+                donaturCode = "DNR-714197",
+                geraiName = "WIZ Gerai Makassar",
+                amilFullName = "Amil Penanggung Jawab"
+            ),
+            PickupScheduleItem(
+                id = "9",
+                scheduledDateFormatted = "18 Januari 2027",
+                origin = "auto",
+                status = "scheduled",
+                displayStatus = "scheduled",
+                isOverdue = false,
+                completedAtFormatted = null,
+                collectedAmountFormatted = null,
+                postponedReason = null,
+                isSystemPostponed = false,
+                createdAtFormatted = "19 Desember 2026, 09:00",
+                containerId = "5",
+                containerCode = "KA-000001",
+                containerType = "Kotak Amal",
+                containerTypeRaw = "kotak_amal",
+                donaturName = "Masjid Al-Contoh Parepare",
+                donaturCode = "DNR-565377",
+                geraiName = "WIZ Gerai Parepare",
+                amilFullName = "Irfan Maulana"
+            )
+        )
+    )
+    val pickupScheduleList: StateFlow<List<PickupScheduleItem>> = _pickupScheduleList.asStateFlow()
+
+    private val _isLoadingPickupSchedules = MutableStateFlow(false)
+    val isLoadingPickupSchedules: StateFlow<Boolean> = _isLoadingPickupSchedules.asStateFlow()
+
+    suspend fun fetchPickupSchedulesFromApi(): Result<List<PickupScheduleItem>> {
+        val token = RetrofitClient.getTokenManager()?.getToken() ?: return Result.failure(Exception("No token"))
+        _isLoadingPickupSchedules.value = true
+        return try {
+            val response = RetrofitClient.apiService.getPickupSchedules("Bearer $token")
+            if (response.isSuccessful && response.body() != null) {
+                val body = response.body()!!
+                val items = withContext(Dispatchers.Default) {
+                    PickupScheduleMapper.mapResponseToDomain(body)
+                }
+                _pickupScheduleList.value = items
+                Result.success(items)
+            } else {
+                Result.failure(Exception("HTTP ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        } finally {
+            _isLoadingPickupSchedules.value = false
         }
     }
 

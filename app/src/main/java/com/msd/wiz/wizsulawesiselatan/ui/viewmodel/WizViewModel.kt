@@ -258,10 +258,18 @@ class WizViewModel(
     val ziscoDonaturBinaanList: StateFlow<List<ZiscoDonaturBinaan>> = repository.ziscoDonaturBinaanList
     val ziscoEdukasiList: StateFlow<List<ZiscoEdukasiAsset>> = repository.ziscoEdukasiList
     val ziscoContainerList: StateFlow<List<ZiscoContainerItem>> = repository.ziscoContainerList
+    val pickupScheduleList: StateFlow<List<PickupScheduleItem>> = repository.pickupScheduleList
+    val isLoadingPickupSchedules: StateFlow<Boolean> = repository.isLoadingPickupSchedules
 
     fun fetchZiscoContainers() {
         viewModelScope.launch {
             repository.fetchZiscoContainersFromApi()
+        }
+    }
+
+    fun fetchPickupSchedules() {
+        viewModelScope.launch {
+            repository.fetchPickupSchedulesFromApi()
         }
     }
 

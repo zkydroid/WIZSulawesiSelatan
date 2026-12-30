@@ -72,3 +72,25 @@ data class ZiscoContainerItem(
     val statusNote: String? = null
 )
 
+data class PickupScheduleItem(
+    val id: String,
+    val scheduledDateFormatted: String,
+    val origin: String, // "auto", "manual"
+    val status: String, // "completed", "scheduled", "postponed"
+    val displayStatus: String, // "completed", "overdue", "postponed", "scheduled"
+    val isOverdue: Boolean,
+    val completedAtFormatted: String?,
+    val collectedAmountFormatted: String?,
+    val postponedReason: String?,
+    val isSystemPostponed: Boolean,
+    val createdAtFormatted: String,
+    val containerId: String,
+    val containerCode: String,
+    val containerType: String, // "Kotak Amal" or "Pundi Sedekah"
+    val containerTypeRaw: String,
+    val donaturName: String,
+    val donaturCode: String,
+    val geraiName: String,
+    val amilFullName: String
+)
+

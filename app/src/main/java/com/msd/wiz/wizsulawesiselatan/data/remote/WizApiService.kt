@@ -12,6 +12,7 @@ import com.msd.wiz.wizsulawesiselatan.data.remote.dto.MustahikListResponseDto
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.ProgramCampaignListResponseDto
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.ProgramDisbursementListResponseDto
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.ProgramListResponseDto
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.PickupScheduleResponseDto
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.ZiscoContainerResponseDto
 import retrofit2.Response
 import retrofit2.http.Body
@@ -88,6 +89,11 @@ interface WizApiService {
     suspend fun getZiscoContainers(
         @Header("Authorization") authorization: String? = null
     ): Response<ZiscoContainerResponseDto>
+
+    @GET("api/v1/pickup-schedules")
+    suspend fun getPickupSchedules(
+        @Header("Authorization") authorization: String? = null
+    ): Response<PickupScheduleResponseDto>
 
     companion object {
         const val BASE_URL = "http://103.155.224.225:26076/"

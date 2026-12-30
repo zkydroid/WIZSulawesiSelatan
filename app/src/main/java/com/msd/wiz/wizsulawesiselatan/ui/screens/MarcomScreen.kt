@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Business
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
@@ -24,6 +26,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.HourglassTop
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Message
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCode2
@@ -32,6 +35,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.VolunteerActivism
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.msd.wiz.wizsulawesiselatan.data.model.MarcomCampaign
 import com.msd.wiz.wizsulawesiselatan.data.model.MarcomContentAsset
+import com.msd.wiz.wizsulawesiselatan.data.model.PickupScheduleItem
 import com.msd.wiz.wizsulawesiselatan.data.model.ZiscoConsultantProfile
 import com.msd.wiz.wizsulawesiselatan.data.model.ZiscoContainerItem
 import com.msd.wiz.wizsulawesiselatan.data.model.ZiscoDonaturBinaan
@@ -65,6 +70,8 @@ fun MarcomScreen(viewModel: WizViewModel) {
     val ziscoDonaturBinaan by viewModel.ziscoDonaturBinaanList.collectAsState()
     val ziscoEdukasiList by viewModel.ziscoEdukasiList.collectAsState()
     val ziscoContainers by viewModel.ziscoContainerList.collectAsState()
+    val pickupSchedules by viewModel.pickupScheduleList.collectAsState()
+    val isLoadingPickupSchedules by viewModel.isLoadingPickupSchedules.collectAsState()
 
     var activeTab by remember { mutableStateOf(0) } // 0: ZISCO Hub, 1: Kampanye, 2: Materi Promo, 3: WA Broadcast
     var broadcastText by remember { mutableStateOf("Assalamu'alaikum Warahmatullahi Wabarakatuh.\nBapak/Ibu Donatur WIZ yang dirahmati Allah, berikut laporan penyaluran Zakat & Infak WIZ Sulawesi Selatan bulan ini...") }
@@ -76,6 +83,7 @@ fun MarcomScreen(viewModel: WizViewModel) {
 
     LaunchedEffect(Unit) {
         viewModel.fetchZiscoContainers()
+        viewModel.fetchPickupSchedules()
     }
 
     LaunchedEffect(lazyListState0) {
@@ -262,6 +270,8 @@ fun MarcomScreen(viewModel: WizViewModel) {
                     donaturBinaan = ziscoDonaturBinaan,
                     edukasiList = ziscoEdukasiList,
                     ziscoContainers = ziscoContainers,
+                    pickupSchedules = pickupSchedules,
+                    isLoadingPickupSchedules = isLoadingPickupSchedules,
                     currencyFormat = currencyFormat,
                     listState = lazyListState0,
                     onShowSnackbar = { viewModel.showSnackbar(it) }
@@ -293,6 +303,8 @@ private fun ZiscoHubContent(
     donaturBinaan: List<ZiscoDonaturBinaan>,
     edukasiList: List<ZiscoEdukasiAsset>,
     ziscoContainers: List<ZiscoContainerItem>,
+    pickupSchedules: List<PickupScheduleItem>,
+    isLoadingPickupSchedules: Boolean = false,
     currencyFormat: NumberFormat,
     listState: LazyListState,
     onShowSnackbar: (String) -> Unit
@@ -301,6 +313,8 @@ private fun ZiscoHubContent(
     val bottomNavHeight = LocalBottomNavHeight.current
     var activeZiscoSubTab by remember { mutableStateOf(0) } // 0: Penghimpunan, 1: Edukasi, 2: Pendampingan
     var selectedContainerCategory by remember { mutableStateOf("Semua") }
+    var selectedScheduleCategory by remember { mutableStateOf("Semua") }
+    var ziscoPenghimpunanViewMode by remember { mutableStateOf(0) } // 0: Kontainer ZISCO, 1: Jadwal Penjemputan
 
     val fundraisingProgress = (profile.terkumpulFundraising / profile.targetFundraising).coerceIn(0.0, 1.0).toFloat()
 
@@ -445,7 +459,7 @@ private fun ZiscoHubContent(
 
         // Sub-Tab Contents
         if (activeZiscoSubTab == 0) {
-            // ROLE 1: Penghimpunan Zakat/Infak & QRIS ZISCO & ZISCO Containers API
+            // ROLE 1: Penghimpunan Zakat/Infak & QRIS ZISCO & ZISCO Containers API & Pickup Schedules API
             item {
                 Text("Peran 1: Penghimpunan Zakat, Infak & Sedekah", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
             }
@@ -516,89 +530,237 @@ private fun ZiscoHubContent(
                 }
             }
 
-            // ZISCO Containers List Header & Filter Chips
+            // Mode Selector: Kontainer ZISCO vs Jadwal Penjemputan
             item {
-                Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp))
+                        .padding(3.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Surface(
+                        onClick = { ziscoPenghimpunanViewMode = 0 },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (ziscoPenghimpunanViewMode == 0) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
                     ) {
                         Text(
-                            text = "Kontainer ZISCO (${ziscoContainers.size} Unit)",
+                            text = "Kontainer ZISCO (${ziscoContainers.size})",
+                            modifier = Modifier.padding(vertical = 7.dp),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = if (ziscoPenghimpunanViewMode == 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
 
-                        val overdueCount = ziscoContainers.count { it.isNextPickupOverdue }
-                        if (overdueCount > 0) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.errorContainer
-                            ) {
-                                Text(
-                                    text = "$overdueCount Jatuh Tempo",
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
+                    Surface(
+                        onClick = { ziscoPenghimpunanViewMode = 1 },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (ziscoPenghimpunanViewMode == 1) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                    ) {
+                        Text(
+                            text = "Jadwal Penjemputan (${pickupSchedules.size})",
+                            modifier = Modifier.padding(vertical = 7.dp),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (ziscoPenghimpunanViewMode == 1) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            if (ziscoPenghimpunanViewMode == 0) {
+                // VIEW MODE 0: KONTAINER ZISCO (KOTAK AMAL & PUNDI SEDEKAH)
+                item {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Daftar Kontainer ZISCO",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+
+                            val overdueCount = ziscoContainers.count { it.isNextPickupOverdue }
+                            if (overdueCount > 0) {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.errorContainer
+                                ) {
+                                    Text(
+                                        text = "$overdueCount Jatuh Tempo",
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onErrorContainer
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val categories = listOf("Semua", "Kotak Amal", "Pundi Sedekah", "Jatuh Tempo")
+                            items(categories) { cat ->
+                                FilterChip(
+                                    selected = selectedContainerCategory == cat,
+                                    onClick = { selectedContainerCategory = cat },
+                                    label = { Text(cat, fontSize = 11.sp, fontWeight = if (selectedContainerCategory == cat) FontWeight.Bold else FontWeight.Medium) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                    )
                                 )
                             }
                         }
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                val filteredContainers = ziscoContainers.filter { item ->
+                    when (selectedContainerCategory) {
+                        "Kotak Amal" -> item.containerTypeRaw.equals("kotak_amal", ignoreCase = true)
+                        "Pundi Sedekah" -> item.containerTypeRaw.equals("pundi", ignoreCase = true)
+                        "Jatuh Tempo" -> item.isNextPickupOverdue
+                        else -> true
+                    }
+                }
 
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        val categories = listOf("Semua", "Kotak Amal", "Pundi Sedekah", "Jatuh Tempo")
-                        items(categories) { cat ->
-                            FilterChip(
-                                selected = selectedContainerCategory == cat,
-                                onClick = { selectedContainerCategory = cat },
-                                label = { Text(cat, fontSize = 11.sp, fontWeight = if (selectedContainerCategory == cat) FontWeight.Bold else FontWeight.Medium) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                )
+                if (filteredContainers.isEmpty()) {
+                    item {
+                        Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                            Text("Belum ada data kontainer ZISCO untuk kategori ini.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                        }
+                    }
+                }
+
+                items(filteredContainers, key = { it.id }) { container ->
+                    ZiscoContainerCard(
+                        container = container,
+                        currencyFormat = currencyFormat,
+                        onContactDonatur = {
+                            val waUri = Uri.parse("https://api.whatsapp.com/send?phone=&text=Assalamu'alaikum%20${Uri.encode(container.donaturName)},%20berikut%20informasi%20penjemputan%20${Uri.encode(container.containerType)}%20(${container.code})%20WIZ...")
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, waUri))
+                            } catch (e: Exception) {
+                                onShowSnackbar("Menghubungi Donatur '${container.donaturName}' via WhatsApp...")
+                            }
+                        }
+                    )
+                }
+            } else {
+                // VIEW MODE 1: JADWAL PENJEMPUTAN ZISCO API (12 SCHEDULES)
+                item {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Daftar Jadwal Penjemputan ZISCO",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+
+                            val overduePickups = pickupSchedules.count { it.displayStatus == "overdue" || it.isOverdue }
+                            if (overduePickups > 0) {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.errorContainer
+                                ) {
+                                    Text(
+                                        text = "$overduePickups Overdue",
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onErrorContainer
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        AnimatedVisibility(
+                            visible = isLoadingPickupSchedules,
+                            enter = fadeIn(tween(200)) + expandVertically(),
+                            exit = fadeOut(tween(200)) + shrinkVertically()
+                        ) {
+                            LinearProgressIndicator(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 8.dp)
+                                    .clip(RoundedCornerShape(4.dp)),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
                             )
                         }
-                    }
-                }
-            }
 
-            val filteredContainers = ziscoContainers.filter { item ->
-                when (selectedContainerCategory) {
-                    "Kotak Amal" -> item.containerTypeRaw.equals("kotak_amal", ignoreCase = true)
-                    "Pundi Sedekah" -> item.containerTypeRaw.equals("pundi", ignoreCase = true)
-                    "Jatuh Tempo" -> item.isNextPickupOverdue
-                    else -> true
-                }
-            }
-
-            if (filteredContainers.isEmpty()) {
-                item {
-                    Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                        Text("Belum ada data kontainer ZISCO untuk kategori ini.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                    }
-                }
-            }
-
-            items(filteredContainers, key = { it.id }) { container ->
-                ZiscoContainerCard(
-                    container = container,
-                    currencyFormat = currencyFormat,
-                    onContactDonatur = {
-                        val waUri = Uri.parse("https://api.whatsapp.com/send?phone=&text=Assalamu'alaikum%20${Uri.encode(container.donaturName)},%20berikut%20informasi%20penjemputan%20${Uri.encode(container.containerType)}%20(${container.code})%20WIZ...")
-                        try {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, waUri))
-                        } catch (e: Exception) {
-                            onShowSnackbar("Menghubungi Donatur '${container.donaturName}' via WhatsApp...")
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val categories = listOf("Semua", "Jatuh Tempo", "Selesai", "Terjadwal", "Diundur")
+                            items(categories) { cat ->
+                                FilterChip(
+                                    selected = selectedScheduleCategory == cat,
+                                    onClick = { selectedScheduleCategory = cat },
+                                    label = { Text(cat, fontSize = 11.sp, fontWeight = if (selectedScheduleCategory == cat) FontWeight.Bold else FontWeight.Medium) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                )
+                            }
                         }
                     }
-                )
+                }
+
+                val filteredSchedules = pickupSchedules.filter { item ->
+                    when (selectedScheduleCategory) {
+                        "Jatuh Tempo" -> item.displayStatus.equals("overdue", ignoreCase = true) || item.isOverdue
+                        "Selesai" -> item.status.equals("completed", ignoreCase = true)
+                        "Terjadwal" -> item.status.equals("scheduled", ignoreCase = true) && !item.isOverdue
+                        "Diundur" -> item.status.equals("postponed", ignoreCase = true)
+                        else -> true
+                    }
+                }
+
+                if (filteredSchedules.isEmpty()) {
+                    item {
+                        Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                            Text("Belum ada jadwal penjemputan untuk kategori ini.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                        }
+                    }
+                }
+
+                items(filteredSchedules, key = { it.id }) { schedule ->
+                    Box(modifier = Modifier.animateItem()) {
+                        PickupScheduleCardItem(
+                            schedule = schedule,
+                            currencyFormat = currencyFormat,
+                            onContactDonatur = {
+                                val waUri = Uri.parse("https://api.whatsapp.com/send?phone=&text=Assalamu'alaikum%20${Uri.encode(schedule.donaturName)},%20konfirmasi%20jadwal%20penjemputan%20${Uri.encode(schedule.containerType)}%20(${schedule.containerCode})%20pada%20${Uri.encode(schedule.scheduledDateFormatted)}...")
+                                try {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, waUri))
+                                } catch (e: Exception) {
+                                    onShowSnackbar("Menghubungi Donatur '${schedule.donaturName}' via WhatsApp...")
+                                }
+                            }
+                        )
+                    }
+                }
             }
         } else if (activeZiscoSubTab == 1) {
             // ROLE 2: Edukasi & Penyadaran ZIS
@@ -759,6 +921,260 @@ private fun ZiscoHubContent(
 }
 
 @Composable
+private fun PickupScheduleCardItem(
+    schedule: PickupScheduleItem,
+    currencyFormat: NumberFormat,
+    onContactDonatur: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 3.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            // Top Row: Display Status Badge + Scheduled Date + Origin Badge
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val isOverdue = schedule.displayStatus.equals("overdue", ignoreCase = true) || schedule.isOverdue
+                    val statusText = when {
+                        schedule.status.equals("completed", ignoreCase = true) -> "SELESAI"
+                        isOverdue -> "JATUH TEMPO"
+                        schedule.status.equals("postponed", ignoreCase = true) -> "DIUNDUR"
+                        else -> "TERJADWAL"
+                    }
+
+                    val statusBg: Color
+                    val statusFg: Color
+                    when {
+                        schedule.status.equals("completed", ignoreCase = true) -> {
+                            statusBg = WizPrimaryGreen.copy(alpha = 0.12f)
+                            statusFg = WizPrimaryGreen
+                        }
+                        isOverdue -> {
+                            statusBg = MaterialTheme.colorScheme.errorContainer
+                            statusFg = MaterialTheme.colorScheme.onErrorContainer
+                        }
+                        schedule.status.equals("postponed", ignoreCase = true) -> {
+                            statusBg = MaterialTheme.colorScheme.secondaryContainer
+                            statusFg = MaterialTheme.colorScheme.onSecondaryContainer
+                        }
+                        else -> {
+                            statusBg = MaterialTheme.colorScheme.primaryContainer
+                            statusFg = MaterialTheme.colorScheme.onPrimaryContainer
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = statusBg
+                    ) {
+                        Text(
+                            text = statusText,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = statusFg
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(6.dp))
+
+                    Icon(
+                        imageVector = Icons.Default.CalendarToday,
+                        contentDescription = null,
+                        modifier = Modifier.size(12.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = schedule.scheduledDateFormatted,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                ) {
+                    Text(
+                        text = if (schedule.origin == "auto") "Otomatis" else "Manual",
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Donatur Name & Container Code
+            Text(
+                text = schedule.donaturName,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "${schedule.containerType} (${schedule.containerCode})",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = WizOrangeAccent
+                )
+                if (schedule.donaturCode.isNotBlank()) {
+                    Text(
+                        text = " • ${schedule.donaturCode}",
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // Gerai & Amil
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Business,
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Gerai WIZ: ${schedule.geraiName}",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(modifier = Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Amil Penugas: ${schedule.amilFullName}",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            // Postponed Reason / Completed Info
+            if (schedule.status.equals("postponed", ignoreCase = true) && !schedule.postponedReason.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Alasan Diundur: ${schedule.postponedReason}",
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+            }
+
+            if (schedule.status.equals("completed", ignoreCase = true)) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Selesai: ${schedule.completedAtFormatted ?: "-"}",
+                        fontSize = 10.sp,
+                        color = WizPrimaryGreen,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Terkumpul: ${schedule.collectedAmountFormatted ?: "Rp. 0,-"}",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Bottom Actions
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Dibuat: ${schedule.createdAtFormatted}",
+                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Button(
+                    onClick = onContactDonatur,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Icon(Icons.Default.Message, contentDescription = null, modifier = Modifier.size(12.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(if (schedule.status.equals("completed", ignoreCase = true)) "Laporan WA" else "Konfirmasi WA", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            if (schedule.displayStatus.equals("overdue", ignoreCase = true) || schedule.isOverdue) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            modifier = Modifier.size(12.dp),
+                            tint = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "OVERDUE: Jadwal Penjemputan Melewati Tanggal Terjadwal!",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ZiscoContainerCard(
     container: ZiscoContainerItem,
     currencyFormat: NumberFormat,
@@ -836,21 +1252,50 @@ private fun ZiscoContainerCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             // Location & Gerai Details
-            Text(
-                text = "📍 Lokasi Penempatan: ${container.locationNote}",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = "🏢 Gerai Penugasan: ${container.geraiName}",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = "👤 Amil Penanggung Jawab: ${container.preferredAmilName}",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Lokasi Penempatan: ${container.locationNote}",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(modifier = Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Business,
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Gerai Penugasan: ${container.geraiName}",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(modifier = Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Amil Penanggung Jawab: ${container.preferredAmilName}",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             if (container.statusNote != null) {
                 Spacer(modifier = Modifier.height(4.dp))
@@ -908,14 +1353,25 @@ private fun ZiscoContainerCard(
                     color = MaterialTheme.colorScheme.errorContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = "⚠️ PERHATIAN: Penjemputan ZISCO Sudah Jatuh Tempo!",
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            modifier = Modifier.size(12.dp),
+                            tint = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "PERHATIAN: Penjemputan ZISCO Sudah Jatuh Tempo!",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
                 }
             }
         }
