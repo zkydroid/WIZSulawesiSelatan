@@ -257,6 +257,13 @@ class WizViewModel(
     val ziscoProfile: ZiscoConsultantProfile = repository.ziscoProfile
     val ziscoDonaturBinaanList: StateFlow<List<ZiscoDonaturBinaan>> = repository.ziscoDonaturBinaanList
     val ziscoEdukasiList: StateFlow<List<ZiscoEdukasiAsset>> = repository.ziscoEdukasiList
+    val ziscoContainerList: StateFlow<List<ZiscoContainerItem>> = repository.ziscoContainerList
+
+    fun fetchZiscoContainers() {
+        viewModelScope.launch {
+            repository.fetchZiscoContainersFromApi()
+        }
+    }
 
     // Marcom Data
     val campaignList: StateFlow<List<MarcomCampaign>> = repository.campaignList

@@ -1,6 +1,8 @@
 package com.msd.wiz.wizsulawesiselatan.data.repository
 
 import com.msd.wiz.wizsulawesiselatan.data.model.*
+import com.msd.wiz.wizsulawesiselatan.data.remote.RetrofitClient
+import com.msd.wiz.wizsulawesiselatan.data.remote.ZiscoContainerMapper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -537,6 +539,163 @@ class WizRepository {
         )
     )
     val ziscoEdukasiList: StateFlow<List<ZiscoEdukasiAsset>> = _ziscoEdukasiList.asStateFlow()
+
+    // ZISCO Containers State (Kotak Amal & Pundi Sedekah API Data)
+    private val _ziscoContainerList = MutableStateFlow<List<ZiscoContainerItem>>(
+        listOf(
+            ZiscoContainerItem(
+                id = "7",
+                code = "KA-000003",
+                containerType = "Kotak Amal",
+                containerTypeRaw = "kotak_amal",
+                status = "active",
+                locationNote = "Lobi kantor",
+                donaturId = "8",
+                donaturName = "PT Contoh Niaga Makassar",
+                donaturCode = "DNR-714197",
+                geraiName = "WIZ Gerai Makassar",
+                preferredAmilName = "Amil Penanggung Jawab",
+                placedAtFormatted = "4 Desember 2026",
+                nextPickupDateFormatted = "3 Januari 2027",
+                isNextPickupOverdue = false,
+                totalCollectedFormatted = "Rp. 0,-",
+                totalCollectedAmount = 0.0,
+                createdAtFormatted = "4 Desember 2026, 09:00"
+            ),
+            ZiscoContainerItem(
+                id = "6",
+                code = "KA-000002",
+                containerType = "Kotak Amal",
+                containerTypeRaw = "kotak_amal",
+                status = "active",
+                locationNote = "Di meja kasir",
+                donaturId = "6",
+                donaturName = "Warung Contoh Berkah",
+                donaturCode = "DNR-400599",
+                geraiName = "WIZ Gerai Parepare",
+                preferredAmilName = "Irfan Maulana",
+                placedAtFormatted = "20 Oktober 2026",
+                nextPickupDateFormatted = "19 Desember 2026",
+                isNextPickupOverdue = true,
+                totalCollectedFormatted = "Rp. 840.000,-",
+                totalCollectedAmount = 840000.0,
+                createdAtFormatted = "20 Oktober 2026, 09:00"
+            ),
+            ZiscoContainerItem(
+                id = "5",
+                code = "KA-000001",
+                containerType = "Kotak Amal",
+                containerTypeRaw = "kotak_amal",
+                status = "active",
+                locationNote = "Dekat pintu utama",
+                donaturId = "5",
+                donaturName = "Masjid Al-Contoh Parepare",
+                donaturCode = "DNR-565377",
+                geraiName = "WIZ Gerai Parepare",
+                preferredAmilName = "Irfan Maulana",
+                placedAtFormatted = "19 November 2026",
+                nextPickupDateFormatted = "18 Januari 2027",
+                isNextPickupOverdue = false,
+                totalCollectedFormatted = "Rp. 1.250.000,-",
+                totalCollectedAmount = 1250000.0,
+                createdAtFormatted = "19 November 2026, 09:00"
+            ),
+            ZiscoContainerItem(
+                id = "4",
+                code = "PS-000004",
+                containerType = "Pundi Sedekah",
+                containerTypeRaw = "pundi",
+                status = "withdrawn",
+                locationNote = "Lokasi Penempatan ZISCO",
+                donaturId = "2",
+                donaturName = "Hasan Basri",
+                donaturCode = "DNR-115105",
+                geraiName = "WIZ Gerai Parepare",
+                preferredAmilName = "Irfan Maulana",
+                placedAtFormatted = "4 Desember 2026",
+                nextPickupDateFormatted = "-",
+                isNextPickupOverdue = false,
+                totalCollectedFormatted = "Rp. 0,-",
+                totalCollectedAmount = 0.0,
+                createdAtFormatted = "4 Desember 2026, 09:00",
+                statusNote = "Donatur beralih ke donasi transfer"
+            ),
+            ZiscoContainerItem(
+                id = "3",
+                code = "PS-000003",
+                containerType = "Pundi Sedekah",
+                containerTypeRaw = "pundi",
+                status = "active",
+                locationNote = "Ruang Keluarga",
+                donaturId = "4",
+                donaturName = "Ilham Saputra",
+                donaturCode = "DNR-320875",
+                geraiName = "WIZ Gerai Parepare",
+                preferredAmilName = "Irfan Maulana",
+                placedAtFormatted = "14 November 2026",
+                nextPickupDateFormatted = "27 Desember 2026",
+                isNextPickupOverdue = true,
+                totalCollectedFormatted = "Rp. 0,-",
+                totalCollectedAmount = 0.0,
+                createdAtFormatted = "14 November 2026, 09:00"
+            ),
+            ZiscoContainerItem(
+                id = "2",
+                code = "PS-000002",
+                containerType = "Pundi Sedekah",
+                containerTypeRaw = "pundi",
+                status = "active",
+                locationNote = "Meja Rias",
+                donaturId = "3",
+                donaturName = "Marwah Idris",
+                donaturCode = "DNR-144880",
+                geraiName = "WIZ Gerai Parepare",
+                preferredAmilName = "Irfan Maulana",
+                placedAtFormatted = "10 Oktober 2026",
+                nextPickupDateFormatted = "9 Desember 2026",
+                isNextPickupOverdue = true,
+                totalCollectedFormatted = "Rp. 0,-",
+                totalCollectedAmount = 0.0,
+                createdAtFormatted = "10 Oktober 2026, 09:00"
+            ),
+            ZiscoContainerItem(
+                id = "1",
+                code = "PS-000001",
+                containerType = "Pundi Sedekah",
+                containerTypeRaw = "pundi",
+                status = "active",
+                locationNote = "Di ruang tamu",
+                donaturId = "1",
+                donaturName = "Ratna Dewi",
+                donaturCode = "DNR-554195",
+                geraiName = "WIZ Gerai Parepare",
+                preferredAmilName = "Irfan Maulana",
+                placedAtFormatted = "25 Oktober 2026",
+                nextPickupDateFormatted = "24 Desember 2026",
+                isNextPickupOverdue = true,
+                totalCollectedFormatted = "Rp. 150.000,-",
+                totalCollectedAmount = 150000.0,
+                createdAtFormatted = "25 Oktober 2026, 09:00"
+            )
+        )
+    )
+    val ziscoContainerList: StateFlow<List<ZiscoContainerItem>> = _ziscoContainerList.asStateFlow()
+
+    suspend fun fetchZiscoContainersFromApi(): Result<List<ZiscoContainerItem>> {
+        val token = RetrofitClient.getTokenManager()?.getToken() ?: return Result.failure(Exception("No token"))
+        return try {
+            val response = RetrofitClient.apiService.getZiscoContainers("Bearer $token")
+            if (response.isSuccessful && response.body() != null) {
+                val items = ZiscoContainerMapper.mapResponseToDomain(response.body()!!)
+                _ziscoContainerList.value = items
+                Result.success(items)
+            } else {
+                Result.failure(Exception("HTTP ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
     // Program Proposal Actions
     fun ajukanProgramProposal(

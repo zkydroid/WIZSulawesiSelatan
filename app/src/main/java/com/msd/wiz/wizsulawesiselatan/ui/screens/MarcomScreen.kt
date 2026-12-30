@@ -9,6 +9,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -45,9 +46,12 @@ import androidx.compose.ui.unit.sp
 import com.msd.wiz.wizsulawesiselatan.data.model.MarcomCampaign
 import com.msd.wiz.wizsulawesiselatan.data.model.MarcomContentAsset
 import com.msd.wiz.wizsulawesiselatan.data.model.ZiscoConsultantProfile
+import com.msd.wiz.wizsulawesiselatan.data.model.ZiscoContainerItem
 import com.msd.wiz.wizsulawesiselatan.data.model.ZiscoDonaturBinaan
 import com.msd.wiz.wizsulawesiselatan.data.model.ZiscoEdukasiAsset
 import com.msd.wiz.wizsulawesiselatan.ui.components.LocalBottomNavHeight
+import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
+import com.msd.wiz.wizsulawesiselatan.ui.theme.WizPrimaryGreen
 import com.msd.wiz.wizsulawesiselatan.ui.viewmodel.WizViewModel
 import java.text.NumberFormat
 import java.util.Locale
@@ -60,6 +64,7 @@ fun MarcomScreen(viewModel: WizViewModel) {
     val ziscoProfile = viewModel.ziscoProfile
     val ziscoDonaturBinaan by viewModel.ziscoDonaturBinaanList.collectAsState()
     val ziscoEdukasiList by viewModel.ziscoEdukasiList.collectAsState()
+    val ziscoContainers by viewModel.ziscoContainerList.collectAsState()
 
     var activeTab by remember { mutableStateOf(0) } // 0: ZISCO Hub, 1: Kampanye, 2: Materi Promo, 3: WA Broadcast
     var broadcastText by remember { mutableStateOf("Assalamu'alaikum Warahmatullahi Wabarakatuh.\nBapak/Ibu Donatur WIZ yang dirahmati Allah, berikut laporan penyaluran Zakat & Infak WIZ Sulawesi Selatan bulan ini...") }
@@ -68,6 +73,10 @@ fun MarcomScreen(viewModel: WizViewModel) {
     val lazyListState1 = rememberLazyListState()
     val lazyListState2 = rememberLazyListState()
     val scrollState3 = rememberScrollState()
+
+    LaunchedEffect(Unit) {
+        viewModel.fetchZiscoContainers()
+    }
 
     LaunchedEffect(lazyListState0) {
         var prevIndex = 0
@@ -252,6 +261,7 @@ fun MarcomScreen(viewModel: WizViewModel) {
                     profile = ziscoProfile,
                     donaturBinaan = ziscoDonaturBinaan,
                     edukasiList = ziscoEdukasiList,
+                    ziscoContainers = ziscoContainers,
                     currencyFormat = currencyFormat,
                     listState = lazyListState0,
                     onShowSnackbar = { viewModel.showSnackbar(it) }
@@ -282,6 +292,7 @@ private fun ZiscoHubContent(
     profile: ZiscoConsultantProfile,
     donaturBinaan: List<ZiscoDonaturBinaan>,
     edukasiList: List<ZiscoEdukasiAsset>,
+    ziscoContainers: List<ZiscoContainerItem>,
     currencyFormat: NumberFormat,
     listState: LazyListState,
     onShowSnackbar: (String) -> Unit
@@ -289,6 +300,7 @@ private fun ZiscoHubContent(
     val context = LocalContext.current
     val bottomNavHeight = LocalBottomNavHeight.current
     var activeZiscoSubTab by remember { mutableStateOf(0) } // 0: Penghimpunan, 1: Edukasi, 2: Pendampingan
+    var selectedContainerCategory by remember { mutableStateOf("Semua") }
 
     val fundraisingProgress = (profile.terkumpulFundraising / profile.targetFundraising).coerceIn(0.0, 1.0).toFloat()
 
@@ -433,7 +445,7 @@ private fun ZiscoHubContent(
 
         // Sub-Tab Contents
         if (activeZiscoSubTab == 0) {
-            // ROLE 1: Penghimpunan Zakat/Infak & QRIS ZISCO
+            // ROLE 1: Penghimpunan Zakat/Infak & QRIS ZISCO & ZISCO Containers API
             item {
                 Text("Peran 1: Penghimpunan Zakat, Infak & Sedekah", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
             }
@@ -502,6 +514,91 @@ private fun ZiscoHubContent(
                         }
                     }
                 }
+            }
+
+            // ZISCO Containers List Header & Filter Chips
+            item {
+                Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Kontainer ZISCO (${ziscoContainers.size} Unit)",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        val overdueCount = ziscoContainers.count { it.isNextPickupOverdue }
+                        if (overdueCount > 0) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.errorContainer
+                            ) {
+                                Text(
+                                    text = "$overdueCount Jatuh Tempo",
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        val categories = listOf("Semua", "Kotak Amal", "Pundi Sedekah", "Jatuh Tempo")
+                        items(categories) { cat ->
+                            FilterChip(
+                                selected = selectedContainerCategory == cat,
+                                onClick = { selectedContainerCategory = cat },
+                                label = { Text(cat, fontSize = 11.sp, fontWeight = if (selectedContainerCategory == cat) FontWeight.Bold else FontWeight.Medium) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            val filteredContainers = ziscoContainers.filter { item ->
+                when (selectedContainerCategory) {
+                    "Kotak Amal" -> item.containerTypeRaw.equals("kotak_amal", ignoreCase = true)
+                    "Pundi Sedekah" -> item.containerTypeRaw.equals("pundi", ignoreCase = true)
+                    "Jatuh Tempo" -> item.isNextPickupOverdue
+                    else -> true
+                }
+            }
+
+            if (filteredContainers.isEmpty()) {
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                        Text("Belum ada data kontainer ZISCO untuk kategori ini.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    }
+                }
+            }
+
+            items(filteredContainers, key = { it.id }) { container ->
+                ZiscoContainerCard(
+                    container = container,
+                    currencyFormat = currencyFormat,
+                    onContactDonatur = {
+                        val waUri = Uri.parse("https://api.whatsapp.com/send?phone=&text=Assalamu'alaikum%20${Uri.encode(container.donaturName)},%20berikut%20informasi%20penjemputan%20${Uri.encode(container.containerType)}%20(${container.code})%20WIZ...")
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, waUri))
+                        } catch (e: Exception) {
+                            onShowSnackbar("Menghubungi Donatur '${container.donaturName}' via WhatsApp...")
+                        }
+                    }
+                )
             }
         } else if (activeZiscoSubTab == 1) {
             // ROLE 2: Edukasi & Penyadaran ZIS
@@ -655,6 +752,170 @@ private fun ZiscoHubContent(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZiscoContainerCard(
+    container: ZiscoContainerItem,
+    currencyFormat: NumberFormat,
+    onContactDonatur: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 3.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            // Top Row: Code, Type Badge, Status Badge
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = if (container.containerTypeRaw.contains("kotak")) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Text(
+                            text = container.containerType,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (container.containerTypeRaw.contains("kotak")) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(6.dp))
+
+                    Text(
+                        text = container.code,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = if (container.status.equals("active", ignoreCase = true)) WizPrimaryGreen.copy(alpha = 0.12f) else MaterialTheme.colorScheme.errorContainer
+                ) {
+                    Text(
+                        text = if (container.status.equals("active", ignoreCase = true)) "AKTIF" else "DITARIK",
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (container.status.equals("active", ignoreCase = true)) WizPrimaryGreen else MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Donatur Name & Code
+            Text(
+                text = container.donaturName,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (container.donaturCode.isNotBlank()) {
+                Text(
+                    text = "Kode Donatur: ${container.donaturCode}",
+                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // Location & Gerai Details
+            Text(
+                text = "📍 Lokasi Penempatan: ${container.locationNote}",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = "🏢 Gerai Penugasan: ${container.geraiName}",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = "👤 Amil Penanggung Jawab: ${container.preferredAmilName}",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            if (container.statusNote != null) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Catatan Status: ${container.statusNote}",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Bottom Info & Action
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "Total Terkumpul: ${container.totalCollectedFormatted}",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Jadwal Penjemputan: ${container.nextPickupDateFormatted}",
+                        fontSize = 10.sp,
+                        color = if (container.isNextPickupOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (container.isNextPickupOverdue) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
+
+                Button(
+                    onClick = onContactDonatur,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Icon(Icons.Default.Message, contentDescription = null, modifier = Modifier.size(12.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Jemput ZISCO WA", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            if (container.isNextPickupOverdue) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "⚠️ PERHATIAN: Penjemputan ZISCO Sudah Jatuh Tempo!",
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
                 }
             }
         }

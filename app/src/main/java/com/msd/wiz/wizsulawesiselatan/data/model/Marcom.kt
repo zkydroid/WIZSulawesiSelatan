@@ -51,3 +51,24 @@ data class ZiscoEdukasiAsset(
     val ringkasanNaskah: String
 )
 
+data class ZiscoContainerItem(
+    val id: String,
+    val code: String, // e.g. "KA-000002" or "PS-000001"
+    val containerType: String, // "Kotak Amal" or "Pundi Sedekah"
+    val containerTypeRaw: String, // "kotak_amal" or "pundi"
+    val status: String, // "active" or "withdrawn"
+    val locationNote: String,
+    val donaturId: String,
+    val donaturName: String,
+    val donaturCode: String,
+    val geraiName: String,
+    val preferredAmilName: String,
+    val placedAtFormatted: String,
+    val nextPickupDateFormatted: String,
+    val isNextPickupOverdue: Boolean,
+    val totalCollectedFormatted: String,
+    val totalCollectedAmount: Double,
+    val createdAtFormatted: String,
+    val statusNote: String? = null
+)
+

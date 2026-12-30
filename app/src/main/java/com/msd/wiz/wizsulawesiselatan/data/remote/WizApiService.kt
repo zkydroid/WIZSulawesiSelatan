@@ -12,6 +12,7 @@ import com.msd.wiz.wizsulawesiselatan.data.remote.dto.MustahikListResponseDto
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.ProgramCampaignListResponseDto
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.ProgramDisbursementListResponseDto
 import com.msd.wiz.wizsulawesiselatan.data.remote.dto.ProgramListResponseDto
+import com.msd.wiz.wizsulawesiselatan.data.remote.dto.ZiscoContainerResponseDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -82,6 +83,11 @@ interface WizApiService {
     suspend fun getProgramDisbursements(
         @Header("Authorization") authorization: String? = null
     ): Response<ProgramDisbursementListResponseDto>
+
+    @GET("api/v1/zisco-containers")
+    suspend fun getZiscoContainers(
+        @Header("Authorization") authorization: String? = null
+    ): Response<ZiscoContainerResponseDto>
 
     companion object {
         const val BASE_URL = "http://103.155.224.225:26076/"
