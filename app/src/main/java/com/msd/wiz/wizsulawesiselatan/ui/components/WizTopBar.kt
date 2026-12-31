@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -168,13 +169,16 @@ fun WizTopBar(
                             color = lerp(MaterialTheme.colorScheme.primary, WizOrangeAccent, smoothFraction),
                             modifier = Modifier.size(20.dp)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
                                 Text(
                                     text = "W",
                                     style = TextStyle(
                                         fontWeight = FontWeight.Black,
-                                        fontSize = 10.sp,
-                                        lineHeight = 10.sp,
+                                        fontSize = 11.sp,
+                                        lineHeight = 11.sp,
                                         textAlign = TextAlign.Center,
                                         color = Color.White,
                                         platformStyle = PlatformTextStyle(includeFontPadding = false)
@@ -208,7 +212,7 @@ fun WizTopBar(
                             )
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
                             ) {
@@ -216,15 +220,15 @@ fun WizTopBar(
                                     imageVector = Icons.Default.Verified,
                                     contentDescription = "Amil Verified",
                                     tint = lerp(MaterialTheme.colorScheme.primary, WizGoldAccent, smoothFraction),
-                                    modifier = Modifier.size(11.dp)
+                                    modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(modifier = Modifier.width(3.dp))
                                 Text(
                                     text = "Sulsel",
                                     style = TextStyle(
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 9.sp,
-                                        lineHeight = 11.sp,
+                                        fontSize = 10.sp,
+                                        lineHeight = 10.sp,
                                         color = lerp(
                                             MaterialTheme.colorScheme.onPrimaryContainer,
                                             Color.White,
