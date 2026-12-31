@@ -3,33 +3,33 @@ package com.msd.wiz.wizsulawesiselatan.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // WIZ Official Brand Palette - Refined Modern Emerald & Warm Amber/Gold
-val WizPrimaryGreen = Color(0xFF006B52)       // Rich Deep Emerald
-val WizPrimaryGreenLight = Color(0xFF0D8A6B)  // Luminous Emerald
-val WizPrimaryGreenDark = Color(0xFF004535)   // Deep Forest Emerald
-val WizPrimaryContainer = Color(0xFFD6F5E9)   // Crisp Soft Mint Tint
-val WizOnPrimaryContainer = Color(0xFF002117)
+val WizPrimaryGreen = Color(0xFF007A5E)       // Crisp Vibrant Emerald (One UI accent feel)
+val WizPrimaryGreenLight = Color(0xFF1BA380)  // Luminous Emerald for Dark AMOLED contrast
+val WizPrimaryGreenDark = Color(0xFF004D3B)   // Deep Forest Emerald
+val WizPrimaryContainer = Color(0xFFD8F3E8)   // Soft Mint Tint
+val WizOnPrimaryContainer = Color(0xFF00241A)
 
 val WizOrangeAccent = Color(0xFFF08A1A)       // Refined Warm Amber/Orange
-val WizOrangeLight = Color(0xFFFFB764)        // Soft Warm Glow
-val WizOrangeDark = Color(0xFFC46800)         // Deep Amber
-val WizOrangeContainer = Color(0xFFFFE5CC)    // Soft Peach-Amber Tint
+val WizOrangeLight = Color(0xFFFFBC6E)        // Soft Warm Glow
+val WizOrangeDark = Color(0xFFB85D00)         // Deep Amber
+val WizOrangeContainer = Color(0xFFFFE7CE)    // Soft Peach-Amber Tint
 val WizOnOrangeContainer = Color(0xFF331600)
 
 val WizTertiarySage = Color(0xFF456256)       // Elegant Sage
 val WizTertiaryContainer = Color(0xFFD2EBE0)
 val WizOnTertiaryContainer = Color(0xFF092017)
 
-// Light Theme Surface & Neutral Colors (Crisp, airy & high contrast)
-val WizTextDark = Color(0xFF141B18)           // Deep Charcoal Emerald
-val WizTextMuted = Color(0xFF56665F)          // Refined Slate Grey
-val WizBgLight = Color(0xFFF6F9F7)            // Airy Off-White with subtle sage hint
-val WizSurfaceLight = Color(0xFFFFFFFF)       // Pure White Card Surface
-val WizSurfaceContainerLow = Color(0xFFF1F5F3)
-val WizSurfaceContainer = Color(0xFFECF1EE)
-val WizSurfaceContainerHigh = Color(0xFFE5ECE8)
-val WizSurfaceContainerHighest = Color(0xFFDDE5E1)
-val WizOutlineLight = Color(0xFF6F7B75)
-val WizOutlineVariantLight = Color(0xFFD4DDD8)
+// Light Theme Surface & Neutral Colors (Samsung One UI airy flat canvas)
+val WizTextDark = Color(0xFF0E1211)           // Crisp One UI Near-Black
+val WizTextMuted = Color(0xFF636B68)          // Balanced Neutral Grey
+val WizBgLight = Color(0xFFF2F4F3)            // Airy One UI Off-White Canvas
+val WizSurfaceLight = Color(0xFFFFFFFF)       // Pure White Grouped Card Surface
+val WizSurfaceContainerLow = Color(0xFFFAFBFB)
+val WizSurfaceContainer = Color(0xFFF4F6F5)
+val WizSurfaceContainerHigh = Color(0xFFEBEEEC)
+val WizSurfaceContainerHighest = Color(0xFFE1E6E3)
+val WizOutlineLight = Color(0xFF7B8580)
+val WizOutlineVariantLight = Color(0xFFE1E5E3) // Subtle One UI hairline divider
 
 // Dark Theme Colors (Deep Obsidian Emerald - comfortable for eyes)
 val WizDarkBg = Color(0xFF0B110F)
@@ -45,6 +45,6 @@ val WizDarkOutline = Color(0xFF7D8C85)
 val WizDarkOutlineVariant = Color(0xFF31403A)
 
 // Expressive Accents & Gradients
-val WizGradientStart = Color(0xFF004D3B)
-val WizGradientEnd = Color(0xFF0D8A6B)
+val WizGradientStart = Color(0xFF005240)
+val WizGradientEnd = Color(0xFF1BA380)
 val WizGoldAccent = Color(0xFFFFC845)

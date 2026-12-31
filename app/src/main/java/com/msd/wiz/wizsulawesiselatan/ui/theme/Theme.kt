@@ -4,11 +4,15 @@ import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -20,7 +24,7 @@ enum class ThemeMode {
     DARK
 }
 
-// Strict WIZ 2-Color Brand Palette (Emerald Green & Warm Orange) - No system blue overrides
+// Strict WIZ 2-Color Brand Palette (Emerald Green & Warm Orange) on Obsidian Emerald Dark surfaces
 private val ExpressiveDarkColorScheme = darkColorScheme(
     primary = WizPrimaryGreenLight,
     onPrimary = Color.White,
@@ -48,6 +52,7 @@ private val ExpressiveDarkColorScheme = darkColorScheme(
     outlineVariant = WizDarkOutlineVariant
 )
 
+// Strict WIZ 2-Color Brand Palette (Emerald Green & Warm Orange) on One UI Airy Light surfaces
 private val ExpressiveLightColorScheme = lightColorScheme(
     primary = WizPrimaryGreen,
     onPrimary = Color.White,
@@ -65,7 +70,7 @@ private val ExpressiveLightColorScheme = lightColorScheme(
     onBackground = WizTextDark,
     surface = WizSurfaceLight,
     onSurface = WizTextDark,
-    surfaceVariant = Color(0xFFEFF8F4),
+    surfaceVariant = WizSurfaceContainerHigh,
     onSurfaceVariant = WizTextMuted,
     surfaceContainerLow = WizSurfaceContainerLow,
     surfaceContainer = WizSurfaceContainer,
@@ -75,12 +80,13 @@ private val ExpressiveLightColorScheme = lightColorScheme(
     outlineVariant = WizOutlineVariantLight
 )
 
+// Samsung One UI generous rounded corner tokens
 val MaterialYouShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp)
 )
 
 @Composable
@@ -109,8 +115,6 @@ fun WIZSulawesiSelatanTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = Color.Transparent.toArgb()
-            window.navigationBarColor = Color.Transparent.toArgb()
             val insetsController = WindowCompat.getInsetsController(window, view)
             insetsController.isAppearanceLightStatusBars = !darkTheme
             insetsController.isAppearanceLightNavigationBars = !darkTheme
@@ -124,4 +128,3 @@ fun WIZSulawesiSelatanTheme(
         content = content
     )
 }
-

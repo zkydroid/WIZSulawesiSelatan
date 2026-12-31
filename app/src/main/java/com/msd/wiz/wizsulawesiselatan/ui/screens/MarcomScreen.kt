@@ -141,9 +141,9 @@ fun MarcomScreen(viewModel: WizViewModel) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(26.dp),
             color = MaterialTheme.colorScheme.primary,
-            shadowElevation = 6.dp
+            shadowElevation = 2.dp
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -334,10 +334,10 @@ private fun ZiscoHubContent(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(26.dp),
                 color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 4.dp,
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                shadowElevation = 0.dp,
+                border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -473,9 +473,10 @@ private fun ZiscoHubContent(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 3.dp
+                    shadowElevation = 0.dp,
+                    border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -780,9 +781,10 @@ private fun ZiscoHubContent(
             ) { edu ->
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 3.dp
+                    shadowElevation = 0.dp,
+                    border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -850,9 +852,10 @@ private fun ZiscoHubContent(
             ) { donatur ->
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 3.dp
+                    shadowElevation = 0.dp,
+                    border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -933,10 +936,10 @@ private fun PickupScheduleCardItem(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 3.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        shadowElevation = 0.dp,
+        border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             // Top Row: Display Status Badge + Scheduled Date + Origin Badge
@@ -1187,10 +1190,10 @@ private fun ZiscoContainerCard(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 3.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        shadowElevation = 0.dp,
+        border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             // Top Row: Code, Type Badge, Status Badge
@@ -1429,9 +1432,10 @@ private fun CampaignListContent(
         ) { cmp ->
             Surface(
                 modifier = Modifier.fillMaxWidth().animateItem(),
-                shape = RoundedCornerShape(16.dp),
-                shadowElevation = 3.dp,
-                color = MaterialTheme.colorScheme.surface
+                shape = RoundedCornerShape(24.dp),
+                shadowElevation = 0.dp,
+                color = MaterialTheme.colorScheme.surface,
+                border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -1530,9 +1534,10 @@ private fun AssetListContent(
         ) { asset ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                shadowElevation = 3.dp,
-                color = MaterialTheme.colorScheme.surface
+                shape = RoundedCornerShape(24.dp),
+                shadowElevation = 0.dp,
+                color = MaterialTheme.colorScheme.surface,
+                border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
             ) {
                 Row(
                     modifier = Modifier

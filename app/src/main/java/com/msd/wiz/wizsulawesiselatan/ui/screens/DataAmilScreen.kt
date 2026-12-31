@@ -494,9 +494,9 @@ private fun DataAmilStatsHeader(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(26.dp),
         color = MaterialTheme.colorScheme.primary,
-        shadowElevation = 4.dp
+        shadowElevation = 2.dp
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -681,9 +681,9 @@ private fun DonaturCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 2.dp)
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(16.dp)),
-        shape = RoundedCornerShape(16.dp),
-        shadowElevation = 2.dp,
+            .border(width = 0.6.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape = RoundedCornerShape(24.dp)),
+        shape = RoundedCornerShape(24.dp),
+        shadowElevation = 0.dp,
         color = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
@@ -875,9 +875,9 @@ private fun MuzakkiCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 2.dp)
             .clickable { onClick() }
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(16.dp)),
-        shape = RoundedCornerShape(16.dp),
-        shadowElevation = 2.dp,
+            .border(width = 0.6.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape = RoundedCornerShape(24.dp)),
+        shape = RoundedCornerShape(24.dp),
+        shadowElevation = 0.dp,
         color = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
@@ -988,9 +988,9 @@ private fun MustahikCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 2.dp)
             .clickable { onClick() }
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(16.dp)),
-        shape = RoundedCornerShape(16.dp),
-        shadowElevation = 2.dp,
+            .border(width = 0.6.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape = RoundedCornerShape(24.dp)),
+        shape = RoundedCornerShape(24.dp),
+        shadowElevation = 0.dp,
         color = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.padding(14.dp)) {

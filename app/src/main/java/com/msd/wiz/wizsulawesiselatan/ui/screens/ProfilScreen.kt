@@ -132,10 +132,10 @@ fun ProfilScreen(viewModel: WizViewModel) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(width = 1.dp, color = MaterialTheme.colorScheme.secondary, shape = RoundedCornerShape(24.dp)),
-            shape = RoundedCornerShape(24.dp),
+                .border(width = 0.8.dp, color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f), shape = RoundedCornerShape(26.dp)),
+            shape = RoundedCornerShape(26.dp),
             color = MaterialTheme.colorScheme.primary,
-            shadowElevation = 8.dp
+            shadowElevation = 2.dp
         ) {
             Box(
                 modifier = Modifier
@@ -204,7 +204,7 @@ fun ProfilScreen(viewModel: WizViewModel) {
                             modifier = Modifier
                                 .size(26.dp)
                                 .clickable { viewModel.showSnackbar("Foto profil diambil dari data Amil server.") },
-                            shadowElevation = 4.dp
+                            shadowElevation = 1.dp
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -290,9 +290,11 @@ fun ProfilScreen(viewModel: WizViewModel) {
 
         // Profile Tab Switcher (Pribadi, Keluarga, Pendidikan, Berkas SK)
         Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            shadowElevation = 3.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(width = 0.6.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape = RoundedCornerShape(26.dp)),
+            shape = RoundedCornerShape(26.dp),
+            shadowElevation = 0.dp,
             color = MaterialTheme.colorScheme.surface
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -454,9 +456,11 @@ fun ProfilScreen(viewModel: WizViewModel) {
         Spacer(modifier = Modifier.height(10.dp))
 
         Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            shadowElevation = 3.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(width = 0.6.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape = RoundedCornerShape(26.dp)),
+            shape = RoundedCornerShape(26.dp),
+            shadowElevation = 0.dp,
             color = MaterialTheme.colorScheme.surface
         ) {
             Column {

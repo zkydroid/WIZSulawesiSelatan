@@ -270,9 +270,9 @@ fun ProgramScreen(viewModel: WizViewModel) {
                         item {
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(26.dp),
                                 color = MaterialTheme.colorScheme.primary,
-                                shadowElevation = 4.dp
+                                shadowElevation = 2.dp
                             ) {
                                 Column(
                                     modifier = Modifier
@@ -407,9 +407,9 @@ private fun ProposalSummaryItemCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(18.dp)),
-        shape = RoundedCornerShape(18.dp),
-        shadowElevation = 3.dp,
+            .border(width = 0.6.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape = RoundedCornerShape(24.dp)),
+        shape = RoundedCornerShape(24.dp),
+        shadowElevation = 0.dp,
         color = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -512,9 +512,9 @@ private fun ProposalTimelineDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 16.dp
+            shadowElevation = 4.dp
         ) {
             Column(
                 modifier = Modifier
@@ -880,8 +880,8 @@ private fun FeaturedProgramCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        shape = RoundedCornerShape(18.dp),
-        shadowElevation = 6.dp
+        shape = RoundedCornerShape(24.dp),
+        shadowElevation = 2.dp
     ) {
         Box(
             modifier = Modifier
@@ -975,9 +975,9 @@ private fun ProgramCardItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), shape = RoundedCornerShape(16.dp)),
-        shape = RoundedCornerShape(16.dp),
-        shadowElevation = 2.dp,
+            .border(width = 0.6.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape = RoundedCornerShape(24.dp)),
+        shape = RoundedCornerShape(24.dp),
+        shadowElevation = 0.dp,
         color = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
@@ -1058,9 +1058,9 @@ private fun ProgramDetailDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 12.dp
+            shadowElevation = 4.dp
         ) {
             Column(
                 modifier = Modifier.padding(18.dp)

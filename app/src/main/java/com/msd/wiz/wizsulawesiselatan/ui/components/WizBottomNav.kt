@@ -103,16 +103,16 @@ fun WizBottomNav(
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        // Floating solid surface background with high shadow elevation
+        // Samsung One UI floating pill navigation bar: soft surface + hairline border
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 8.dp,
-            shadowElevation = 14.dp,
-            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+            tonalElevation = 2.dp,
+            shadowElevation = 6.dp,
+            shape = RoundedCornerShape(32.dp),
             border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                width = 0.6.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f)
             )
         ) {
             Row(
@@ -126,46 +126,58 @@ fun WizBottomNav(
                     val isSelected = selectedTab == item.tab
 
                     val activeBgColor by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        targetValue = if (isSelected) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                        } else {
+                            Color.Transparent
+                        },
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                        label = "NavBgColor"
+                        label = "OneUiNavBgColor"
                     )
 
                     val activeIconColor by animateColorAsState(
-                        targetValue = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        targetValue = if (isSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                        label = "NavIconColor"
+                        label = "OneUiNavIconColor"
                     )
 
                     val activeTextColor by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        targetValue = if (isSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                        label = "NavTextColor"
+                        label = "OneUiNavTextColor"
                     )
 
                     val iconScale by animateFloatAsState(
-                        targetValue = if (isSelected) 1.08f else 1.0f,
+                        targetValue = if (isSelected) 1.05f else 1.0f,
                         animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            dampingRatio = Spring.DampingRatioNoBouncy,
                             stiffness = Spring.StiffnessMediumLow
                         ),
-                        label = "NavIconScale"
+                        label = "OneUiNavIconScale"
                     )
 
                     val indicatorWidth by animateDpAsState(
-                        targetValue = if (isSelected) 52.dp else 28.dp,
+                        targetValue = if (isSelected) 54.dp else 32.dp,
                         animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            dampingRatio = Spring.DampingRatioNoBouncy,
                             stiffness = Spring.StiffnessMediumLow
                         ),
-                        label = "IndicatorWidth"
+                        label = "OneUiIndicatorWidth"
                     )
 
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .height(54.dp)
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(24.dp))
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
@@ -189,12 +201,12 @@ fun WizBottomNav(
                                     contentDescription = item.title,
                                     tint = activeIconColor,
                                     modifier = Modifier
-                                        .size(19.dp)
+                                        .size(20.dp)
                                         .scale(iconScale)
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(2.dp))
+                            Spacer(modifier = Modifier.height(3.dp))
 
                             Text(
                                 text = item.title,
