@@ -103,12 +103,12 @@ fun WizBottomNav(
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        // Samsung One UI floating pill navigation bar: soft surface + hairline border
+        // Floating pill navigation bar: 100% solid opaque surface (zero transparency)
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-            tonalElevation = 2.dp,
-            shadowElevation = 6.dp,
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 4.dp,
+            shadowElevation = 8.dp,
             shape = RoundedCornerShape(32.dp),
             border = BorderStroke(
                 width = 0.6.dp,
