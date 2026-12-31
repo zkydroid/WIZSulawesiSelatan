@@ -1,10 +1,11 @@
 package com.msd.wiz.wizsulawesiselatan.ui.screens
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.*
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,10 +47,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.packInts
+import androidx.compose.ui.util.unpackInt1
+import androidx.compose.ui.util.unpackInt2
 import androidx.compose.ui.window.DialogProperties
 import com.msd.wiz.wizsulawesiselatan.data.model.DAFTAR_GERAI_SULSEL
 import com.msd.wiz.wizsulawesiselatan.data.model.Donatur
@@ -97,23 +103,23 @@ fun DataAmilScreen(viewModel: WizViewModel) {
     var isGeraiDropdownExpanded by remember { mutableStateOf(false) }
     val bottomNavHeight = LocalBottomNavHeight.current
 
-    val currencyFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
+    val context = LocalContext.current
+    val currencyFormat = remember { NumberFormat.getCurrencyInstance(Locale("id", "ID")) }
     val allGeraiOptions = remember { listOf("Semua 21 Gerai Sulsel") + DAFTAR_GERAI_SULSEL }
 
     val amilProfile by viewModel.amilProfile.collectAsState()
     val isPusatExecutive = amilProfile?.role == UserRole.KETUA_PUSAT
 
-    val isBottomNavVisible by viewModel.isBottomNavVisible.collectAsState()
     val lazyListState = rememberLazyListState()
 
     LaunchedEffect(lazyListState) {
         var prevIndex = 0
         var prevOffset = 0
         snapshotFlow {
-            Pair(lazyListState.firstVisibleItemIndex, lazyListState.firstVisibleItemScrollOffset)
-        }.collect { statePair ->
-            val index = statePair.first
-            val offset = statePair.second
+            packInts(lazyListState.firstVisibleItemIndex, lazyListState.firstVisibleItemScrollOffset)
+        }.collect { packed ->
+            val index = unpackInt1(packed)
+            val offset = unpackInt2(packed)
             if (index > prevIndex || (index == prevIndex && offset > prevOffset + 30)) {
                 viewModel.setBottomNavVisible(false)
             } else if (index < prevIndex || (index == prevIndex && offset < prevOffset - 30) || index == 0) {
@@ -306,13 +312,18 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                             }
                         }
                     }
-                    itemsIndexed(donaturList, key = { _, it -> it.id }) { index, donatur ->
+                    itemsIndexed(
+                        items = donaturList,
+                        key = { _, it -> it.id },
+                        contentType = { _, _ -> "donatur" }
+                    ) { index, donatur ->
                         Box(
                             modifier = Modifier
                                 .animateItem()
                                 .wizSmoothItemEntrance(index = index)
                         ) {
                             DonaturCard(
+                                context = context,
                                 donatur = donatur,
                                 currencyFormat = currencyFormat,
                                 onEdit = { viewModel.openEditDonaturDialog(donatur) },
@@ -331,13 +342,18 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                             }
                         }
                     }
-                    itemsIndexed(muzakkiList, key = { _, it -> it.id }) { index, mzk ->
+                    itemsIndexed(
+                        items = muzakkiList,
+                        key = { _, it -> it.id },
+                        contentType = { _, _ -> "muzakki" }
+                    ) { index, mzk ->
                         Box(
                             modifier = Modifier
                                 .animateItem()
                                 .wizSmoothItemEntrance(index = index)
                         ) {
                             MuzakkiCard(
+                                context = context,
                                 muzakki = mzk,
                                 currencyFormat = currencyFormat,
                                 onClick = { viewModel.openMuzakkiDetail(mzk) }
@@ -354,13 +370,18 @@ fun DataAmilScreen(viewModel: WizViewModel) {
                             }
                         }
                     }
-                    itemsIndexed(mustahikList, key = { _, it -> it.id }) { index, mst ->
+                    itemsIndexed(
+                        items = mustahikList,
+                        key = { _, it -> it.id },
+                        contentType = { _, _ -> "mustahik" }
+                    ) { index, mst ->
                         Box(
                             modifier = Modifier
                                 .animateItem()
                                 .wizSmoothItemEntrance(index = index)
                         ) {
                             MustahikCard(
+                                context = context,
                                 mustahik = mst,
                                 currencyFormat = currencyFormat,
                                 onClick = { viewModel.openMustahikDetail(mst) }
@@ -371,72 +392,15 @@ fun DataAmilScreen(viewModel: WizViewModel) {
             }
         }
 
-        // Always Visible Floating Action Button with Smooth Spring Glide
-        val fabBottomPadding by animateDpAsState(
-            targetValue = if (isBottomNavVisible) 104.dp else 20.dp,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioLowBouncy,
-                stiffness = Spring.StiffnessLow
-            ),
-            label = "FabBottomPadding"
-        )
-
-        Box(
+        // Scoped FAB avoids recomposing the entire LazyColumn when bottom nav visibility toggles
+        // and defers translation to the GPU graphics layer phase.
+        DataAmilFab(
+            viewModel = viewModel,
+            selectedSubTab = selectedSubTab,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = fabBottomPadding)
-        ) {
-            when (selectedSubTab) {
-                AmilSubTab.DONATUR -> {
-                    FloatingActionButton(
-                        onClick = { viewModel.openAddDonaturDialog() },
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = "Tambah")
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Donatur", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-                AmilSubTab.MUZAKKI -> {
-                    FloatingActionButton(
-                        onClick = { viewModel.openAddMuzakkiDialog() },
-                        containerColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = "Catat Zakat")
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Catat Zakat", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-                AmilSubTab.MUSTAHIK -> {
-                    FloatingActionButton(
-                        onClick = { viewModel.openAddMustahikDialog() },
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = "Daftar Mustahik")
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Mustahik Baru", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-        }
+                .padding(end = 16.dp, bottom = 20.dp)
+        )
     }
 
     // Dialogs & Sheets
@@ -629,14 +593,89 @@ private fun AmilSubTabItem(
 }
 
 @Composable
+private fun DataAmilFab(
+    viewModel: WizViewModel,
+    selectedSubTab: AmilSubTab,
+    modifier: Modifier = Modifier
+) {
+    val isBottomNavVisible by viewModel.isBottomNavVisible.collectAsState()
+    val shiftPx = with(LocalDensity.current) { -84.dp.toPx() }
+    val translationY = animateFloatAsState(
+        targetValue = if (isBottomNavVisible) shiftPx else 0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "FabTranslationY"
+    )
+
+    Box(
+        modifier = modifier.graphicsLayer {
+            this.translationY = translationY.value
+        }
+    ) {
+        when (selectedSubTab) {
+            AmilSubTab.DONATUR -> {
+                FloatingActionButton(
+                    onClick = { viewModel.openAddDonaturDialog() },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Tambah")
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Donatur", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            AmilSubTab.MUZAKKI -> {
+                FloatingActionButton(
+                    onClick = { viewModel.openAddMuzakkiDialog() },
+                    containerColor = MaterialTheme.colorScheme.secondary,
+                    contentColor = MaterialTheme.colorScheme.onSecondary
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Catat Zakat")
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Catat Zakat", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            AmilSubTab.MUSTAHIK -> {
+                FloatingActionButton(
+                    onClick = { viewModel.openAddMustahikDialog() },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Daftar Mustahik")
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Mustahik Baru", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun DonaturCard(
+    context: Context,
     donatur: Donatur,
     currencyFormat: NumberFormat,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onContact: () -> Unit
 ) {
-    val context = LocalContext.current
 
     Surface(
         modifier = Modifier
@@ -825,11 +864,11 @@ private fun DonaturCard(
 
 @Composable
 private fun MuzakkiCard(
+    context: Context,
     muzakki: Muzakki,
     currencyFormat: NumberFormat,
     onClick: () -> Unit
 ) {
-    val context = LocalContext.current
 
     Surface(
         modifier = Modifier
@@ -938,11 +977,11 @@ private fun MuzakkiCard(
 
 @Composable
 private fun MustahikCard(
+    context: Context,
     mustahik: Mustahik,
     currencyFormat: NumberFormat,
     onClick: () -> Unit
 ) {
-    val context = LocalContext.current
 
     Surface(
         modifier = Modifier

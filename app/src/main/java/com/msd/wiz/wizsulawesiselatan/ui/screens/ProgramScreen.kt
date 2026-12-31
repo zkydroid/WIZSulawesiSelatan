@@ -6,8 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -46,11 +46,16 @@ import com.msd.wiz.wizsulawesiselatan.data.model.Program
 import com.msd.wiz.wizsulawesiselatan.data.model.ProgramProposal
 import com.msd.wiz.wizsulawesiselatan.data.model.StatusPengajuanProgram
 import com.msd.wiz.wizsulawesiselatan.data.model.UserRole
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.util.packInts
+import androidx.compose.ui.util.unpackInt1
+import androidx.compose.ui.util.unpackInt2
 import com.msd.wiz.wizsulawesiselatan.ui.components.LocalBottomNavHeight
 import com.msd.wiz.wizsulawesiselatan.ui.components.wizSmoothItemEntrance
 import com.msd.wiz.wizsulawesiselatan.ui.theme.WizOrangeAccent
@@ -72,7 +77,6 @@ fun ProgramScreen(viewModel: WizViewModel) {
     val amilProfile by viewModel.amilProfile.collectAsState()
 
     var activeProgramTab by remember { mutableStateOf(0) } // 0: Program Aktif, 1: List Pengajuan Program
-    val isBottomNavVisible by viewModel.isBottomNavVisible.collectAsState()
 
     val lazyListState0 = rememberLazyListState()
     val lazyListState1 = rememberLazyListState()
@@ -82,10 +86,10 @@ fun ProgramScreen(viewModel: WizViewModel) {
         var prevIndex = 0
         var prevOffset = 0
         snapshotFlow {
-            Pair(currentListState.firstVisibleItemIndex, currentListState.firstVisibleItemScrollOffset)
-        }.collect { statePair ->
-            val index = statePair.first
-            val offset = statePair.second
+            packInts(currentListState.firstVisibleItemIndex, currentListState.firstVisibleItemScrollOffset)
+        }.collect { packed ->
+            val index = unpackInt1(packed)
+            val offset = unpackInt2(packed)
             if (index > prevIndex || (index == prevIndex && offset > prevOffset + 30)) {
                 viewModel.setBottomNavVisible(false)
             } else if (index < prevIndex || (index == prevIndex && offset < prevOffset - 30) || index == 0) {
@@ -96,8 +100,9 @@ fun ProgramScreen(viewModel: WizViewModel) {
         }
     }
 
-    val currencyFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
+    val currencyFormat = remember { NumberFormat.getCurrencyInstance(Locale("id", "ID")) }
     val featuredProgram = remember(programList) { programList.firstOrNull { it.isFeatured } }
+    val programCategories = remember { listOf("Semua", "Pendidikan", "Dakwah", "Ekonomi", "Kesehatan", "Sosial") }
 
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // Sub-Tab Segment Switcher (Program Aktif vs List Pengajuan Program)
@@ -186,12 +191,14 @@ fun ProgramScreen(viewModel: WizViewModel) {
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 92.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item {
-                        LazyRow(
-                            modifier = Modifier.fillMaxWidth(),
+                    item(contentType = "category_chips") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            items(listOf("Semua", "Pendidikan", "Dakwah", "Ekonomi", "Kesehatan", "Sosial")) { cat ->
+                            programCategories.forEach { cat ->
                                 FilterChip(
                                     selected = selectedCategory == cat,
                                     onClick = { viewModel.setProgramCategoryFilter(cat) },
@@ -233,7 +240,11 @@ fun ProgramScreen(viewModel: WizViewModel) {
                         }
                     }
 
-                    itemsIndexed(programList, key = { _, it -> it.id }) { index, program ->
+                    itemsIndexed(
+                        items = programList,
+                        key = { _, it -> it.id },
+                        contentType = { _, _ -> "program" }
+                    ) { index, program ->
                         Box(
                             modifier = Modifier
                                 .animateItem()
@@ -282,7 +293,11 @@ fun ProgramScreen(viewModel: WizViewModel) {
                             }
                         }
 
-                        itemsIndexed(proposalList, key = { _, it -> it.id }) { index, proposal ->
+                        itemsIndexed(
+                            items = proposalList,
+                            key = { _, it -> it.id },
+                            contentType = { _, _ -> "proposal" }
+                        ) { index, proposal ->
                             Box(
                                 modifier = Modifier
                                     .animateItem()
@@ -297,33 +312,12 @@ fun ProgramScreen(viewModel: WizViewModel) {
                         }
                     }
 
-                    val fabBottomPadding by animateDpAsState(
-                        targetValue = if (isBottomNavVisible) 104.dp else 20.dp,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessLow
-                        ),
-                        label = "FabBottomPaddingProg"
-                    )
-
-                    // Floating Action Button at Bottom-Right Corner (Always visible, glides down when BottomNav hides)
-                    FloatingActionButton(
-                        onClick = { viewModel.openAjukanProgramDialog() },
+                    ProgramProposalFab(
+                        viewModel = viewModel,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(end = 16.dp, bottom = fabBottomPadding),
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = "Ajukan")
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Ajukan Program", fontWeight = FontWeight.Bold)
-                        }
-                    }
+                            .padding(end = 16.dp, bottom = 20.dp)
+                    )
                 }
             }
         }
@@ -365,6 +359,41 @@ fun ProgramScreen(viewModel: WizViewModel) {
                 viewModel.closeProgramDetail()
             }
         )
+    }
+}
+
+@Composable
+private fun ProgramProposalFab(
+    viewModel: WizViewModel,
+    modifier: Modifier = Modifier
+) {
+    val isBottomNavVisible by viewModel.isBottomNavVisible.collectAsState()
+    val shiftPx = with(LocalDensity.current) { -84.dp.toPx() }
+    val translationY = animateFloatAsState(
+        targetValue = if (isBottomNavVisible) shiftPx else 0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "FabTranslationYProg"
+    )
+
+    FloatingActionButton(
+        onClick = { viewModel.openAjukanProgramDialog() },
+        modifier = modifier.graphicsLayer {
+            this.translationY = translationY.value
+        },
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.Add, contentDescription = "Ajukan")
+            Spacer(modifier = Modifier.width(4.dp))
+            Text("Ajukan Program", fontWeight = FontWeight.Bold)
+        }
     }
 }
 

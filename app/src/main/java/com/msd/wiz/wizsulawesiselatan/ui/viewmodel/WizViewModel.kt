@@ -15,8 +15,11 @@ import com.msd.wiz.wizsulawesiselatan.data.repository.AuthRepository
 import com.msd.wiz.wizsulawesiselatan.data.repository.AuthResult
 import com.msd.wiz.wizsulawesiselatan.data.repository.WizRepository
 import com.msd.wiz.wizsulawesiselatan.ui.theme.ThemeMode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withContext
 
 enum class MainTab {
     DATA_AMIL,
@@ -120,7 +123,8 @@ class WizViewModel(
             val matchesGerai = gerai == "Semua 21 Gerai Sulsel" || donatur.geraiWiz.equals(gerai, ignoreCase = true)
             matchesQuery && matchesCategory && matchesGerai
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Muzakki Data & Filter State
     val muzakkiList: StateFlow<List<Muzakki>> = repository.muzakkiList
@@ -146,7 +150,8 @@ class WizViewModel(
             val matchesGerai = gerai == "Semua 21 Gerai Sulsel" || mzk.geraiWiz.equals(gerai, ignoreCase = true)
             matchesQuery && matchesType && matchesGerai
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Mustahik Data & Filter State
     val mustahikList: StateFlow<List<Mustahik>> = repository.mustahikList
@@ -176,7 +181,8 @@ class WizViewModel(
             val matchesGerai = gerai == "Semua 21 Gerai Sulsel" || mst.geraiWiz.equals(gerai, ignoreCase = true)
             matchesQuery && matchesAsnaf && matchesGerai
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Program Data & Filter State
     val programList: StateFlow<List<Program>> = repository.programList
@@ -189,7 +195,8 @@ class WizViewModel(
         _programCategoryFilter
     ) { list, cat ->
         list.filter { cat == "Semua" || it.kategori.equals(cat, ignoreCase = true) }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Program Proposals & Approval Lifecycle
     val proposalList: StateFlow<List<ProgramProposal>> = repository.proposalList
@@ -676,28 +683,39 @@ class WizViewModel(
     fun refreshDonaturFromApi() {
         val authHeader = RetrofitClient.getTokenManager()?.getAuthorizationHeader() ?: return
         viewModelScope.launch {
-            try {
-                val typeRes = RetrofitClient.apiService.getDonaturTypes(authHeader)
-                if (typeRes.isSuccessful && typeRes.body() != null) {
-                    val activeTypes = typeRes.body()!!.data
-                        .filter { it.attributes.isActive != false }
-                        .mapNotNull { it.attributes.name?.takeIf { n -> n.isNotBlank() } }
-                    if (activeTypes.isNotEmpty()) {
-                        _donaturTypeList.value = listOf("Semua") + activeTypes
+            supervisorScope {
+                launch {
+                    try {
+                        val typeRes = RetrofitClient.apiService.getDonaturTypes(authHeader)
+                        if (typeRes.isSuccessful && typeRes.body() != null) {
+                            val body = typeRes.body()!!
+                            val activeTypes = withContext(Dispatchers.Default) {
+                                body.data
+                                    .filter { it.attributes.isActive != false }
+                                    .mapNotNull { it.attributes.name?.takeIf { n -> n.isNotBlank() } }
+                            }
+                            if (activeTypes.isNotEmpty()) {
+                                _donaturTypeList.value = listOf("Semua") + activeTypes
+                            }
+                        }
+                    } catch (_: Exception) {
+                        // Keep default list on network failure
                     }
                 }
-            } catch (_: Exception) {
-                // Keep default list on network failure
-            }
-            try {
-                val response = RetrofitClient.apiService.getDonaturs(authHeader)
-                if (response.isSuccessful && response.body() != null) {
-                    val body = response.body()!!
-                    val mapped = DonaturMapper.toDomainList(body.data, body.included)
-                    repository.setDonaturList(mapped)
+                launch {
+                    try {
+                        val response = RetrofitClient.apiService.getDonaturs(authHeader)
+                        if (response.isSuccessful && response.body() != null) {
+                            val body = response.body()!!
+                            val mapped = withContext(Dispatchers.Default) {
+                                DonaturMapper.toDomainList(body.data, body.included)
+                            }
+                            repository.setDonaturList(mapped)
+                        }
+                    } catch (_: Exception) {
+                        // Keep existing list on network failure
+                    }
                 }
-            } catch (_: Exception) {
-                // Keep existing list on network failure
             }
         }
     }
@@ -705,28 +723,39 @@ class WizViewModel(
     fun refreshMustahikFromApi() {
         val authHeader = RetrofitClient.getTokenManager()?.getAuthorizationHeader() ?: return
         viewModelScope.launch {
-            try {
-                val asnafRes = RetrofitClient.apiService.getAsnafCategories(authHeader)
-                if (asnafRes.isSuccessful && asnafRes.body() != null) {
-                    val activeAsnafs = asnafRes.body()!!.data
-                        .filter { it.attributes.isActive }
-                        .mapNotNull { it.attributes.name?.takeIf { n -> n.isNotBlank() } }
-                    if (activeAsnafs.isNotEmpty()) {
-                        _asnafCategoryList.value = listOf("Semua") + activeAsnafs
+            supervisorScope {
+                launch {
+                    try {
+                        val asnafRes = RetrofitClient.apiService.getAsnafCategories(authHeader)
+                        if (asnafRes.isSuccessful && asnafRes.body() != null) {
+                            val body = asnafRes.body()!!
+                            val activeAsnafs = withContext(Dispatchers.Default) {
+                                body.data
+                                    .filter { it.attributes.isActive }
+                                    .mapNotNull { it.attributes.name?.takeIf { n -> n.isNotBlank() } }
+                            }
+                            if (activeAsnafs.isNotEmpty()) {
+                                _asnafCategoryList.value = listOf("Semua") + activeAsnafs
+                            }
+                        }
+                    } catch (_: Exception) {
+                        // Keep default list on network failure
                     }
                 }
-            } catch (_: Exception) {
-                // Keep default list on network failure
-            }
-            try {
-                val response = RetrofitClient.apiService.getMustahiks(authHeader)
-                if (response.isSuccessful && response.body() != null) {
-                    val body = response.body()!!
-                    val mapped = MustahikMapper.toDomainList(body.data)
-                    repository.setMustahikList(mapped)
+                launch {
+                    try {
+                        val response = RetrofitClient.apiService.getMustahiks(authHeader)
+                        if (response.isSuccessful && response.body() != null) {
+                            val body = response.body()!!
+                            val mapped = withContext(Dispatchers.Default) {
+                                MustahikMapper.toDomainList(body.data)
+                            }
+                            repository.setMustahikList(mapped)
+                        }
+                    } catch (_: Exception) {
+                        // Keep existing list on network failure
+                    }
                 }
-            } catch (_: Exception) {
-                // Keep existing list on network failure
             }
         }
     }
@@ -734,23 +763,35 @@ class WizViewModel(
     fun refreshProgramDataFromApi() {
         val authHeader = RetrofitClient.getTokenManager()?.getAuthorizationHeader() ?: return
         viewModelScope.launch {
-            try {
-                val programRes = RetrofitClient.apiService.getPrograms(authHeader)
-                if (programRes.isSuccessful && programRes.body() != null) {
-                    val mapped = ProgramMapper.toProgramDomainList(programRes.body()!!.data)
-                    repository.setProgramList(mapped)
+            supervisorScope {
+                launch {
+                    try {
+                        val programRes = RetrofitClient.apiService.getPrograms(authHeader)
+                        if (programRes.isSuccessful && programRes.body() != null) {
+                            val body = programRes.body()!!
+                            val mapped = withContext(Dispatchers.Default) {
+                                ProgramMapper.toProgramDomainList(body.data)
+                            }
+                            repository.setProgramList(mapped)
+                        }
+                    } catch (_: Exception) {
+                        // Keep existing list on network failure
+                    }
                 }
-            } catch (_: Exception) {
-                // Keep existing list on network failure
-            }
-            try {
-                val disbursementRes = RetrofitClient.apiService.getProgramDisbursements(authHeader)
-                if (disbursementRes.isSuccessful && disbursementRes.body() != null) {
-                    val mapped = ProgramMapper.toProposalDomainList(disbursementRes.body()!!.data)
-                    repository.setProposalList(mapped)
+                launch {
+                    try {
+                        val disbursementRes = RetrofitClient.apiService.getProgramDisbursements(authHeader)
+                        if (disbursementRes.isSuccessful && disbursementRes.body() != null) {
+                            val body = disbursementRes.body()!!
+                            val mapped = withContext(Dispatchers.Default) {
+                                ProgramMapper.toProposalDomainList(body.data)
+                            }
+                            repository.setProposalList(mapped)
+                        }
+                    } catch (_: Exception) {
+                        // Keep existing list on network failure
+                    }
                 }
-            } catch (_: Exception) {
-                // Keep existing list on network failure
             }
         }
     }

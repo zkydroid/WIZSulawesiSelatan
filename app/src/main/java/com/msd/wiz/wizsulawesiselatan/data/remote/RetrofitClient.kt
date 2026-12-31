@@ -2,6 +2,8 @@ package com.msd.wiz.wizsulawesiselatan.data.remote
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import okhttp3.Cache
+import okhttp3.ConnectionPool
 import okhttp3.Interceptor
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
@@ -11,12 +13,16 @@ import okhttp3.logging.HttpLoggingInterceptor
 import okio.BufferedSink
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
     @Volatile
     private var tokenManager: TokenManager? = null
+
+    @Volatile
+    private var httpCache: Cache? = null
 
     private val jsonApiMediaType: MediaType = WizApiService.JSON_API_MEDIA_TYPE.toMediaType()
 
@@ -26,9 +32,11 @@ object RetrofitClient {
                 if (tokenManager == null) {
                     val appContext = context.applicationContext
                     tokenManager = TokenManager(appContext)
+                    httpCache = Cache(File(appContext.cacheDir, "http_cache"), 10L * 1024L * 1024L)
                     val isDebuggable = (appContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
                     loggingInterceptor.level = if (isDebuggable) {
-                        HttpLoggingInterceptor.Level.BODY
+                        // BASIC avoids blocking/GC churn from dumping huge JSON:API bodies during loads.
+                        HttpLoggingInterceptor.Level.BASIC
                     } else {
                         HttpLoggingInterceptor.Level.NONE
                     }
@@ -85,6 +93,10 @@ object RetrofitClient {
 
     private val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .connectionPool(ConnectionPool(5, 5, TimeUnit.MINUTES))
+            .apply {
+                httpCache?.let { cache(it) }
+            }
             .addInterceptor(jsonApiInterceptor)
             .addInterceptor(loggingInterceptor)
             .connectTimeout(30, TimeUnit.SECONDS)

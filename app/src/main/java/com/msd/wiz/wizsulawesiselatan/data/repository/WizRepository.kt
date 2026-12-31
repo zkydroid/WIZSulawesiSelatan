@@ -715,7 +715,10 @@ class WizRepository {
         return try {
             val response = RetrofitClient.apiService.getZiscoContainers("Bearer $token")
             if (response.isSuccessful && response.body() != null) {
-                val items = ZiscoContainerMapper.mapResponseToDomain(response.body()!!)
+                val body = response.body()!!
+                val items = withContext(Dispatchers.Default) {
+                    ZiscoContainerMapper.mapResponseToDomain(body)
+                }
                 _ziscoContainerList.value = items
                 Result.success(items)
             } else {

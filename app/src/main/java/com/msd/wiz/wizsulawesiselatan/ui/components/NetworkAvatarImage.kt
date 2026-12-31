@@ -1,8 +1,5 @@
 package com.msd.wiz.wizsulawesiselatan.ui.components
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -10,22 +7,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
 
 @Composable
 fun NetworkAvatarImage(
@@ -35,41 +25,42 @@ fun NetworkAvatarImage(
     placeholderTint: Color = Color.White,
     placeholderSize: Dp = 40.dp
 ) {
-    var bitmap by remember(imageUrl) { mutableStateOf<Bitmap?>(null) }
-
-    LaunchedEffect(imageUrl) {
-        bitmap = null
-        val urlString = imageUrl?.trim().orEmpty()
-        if (urlString.isNotBlank()) {
-            bitmap = withContext(Dispatchers.IO) {
-                try {
-                    val connection = (URL(urlString).openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 10_000
-                        readTimeout = 10_000
-                        doInput = true
-                        connect()
-                    }
-                    connection.inputStream.use { stream ->
-                        BitmapFactory.decodeStream(stream)
-                    }
-                } catch (_: Exception) {
-                    null
-                }
-            }
-        }
-    }
+    val trimmedUrl = imageUrl?.trim().orEmpty()
+    val context = LocalContext.current
 
     Box(
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
-        val loadedBitmap = bitmap
-        if (loadedBitmap != null) {
-            Image(
-                bitmap = loadedBitmap.asImageBitmap(),
+        if (trimmedUrl.isNotBlank()) {
+            SubcomposeAsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(trimmedUrl)
+                    .crossfade(true)
+                    .build(),
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                loading = {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = contentDescription,
+                            tint = placeholderTint,
+                            modifier = Modifier.size(placeholderSize)
+                        )
+                    }
+                },
+                error = {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = contentDescription,
+                            tint = placeholderTint,
+                            modifier = Modifier.size(placeholderSize)
+                        )
+                    }
+                }
             )
         } else {
             Icon(

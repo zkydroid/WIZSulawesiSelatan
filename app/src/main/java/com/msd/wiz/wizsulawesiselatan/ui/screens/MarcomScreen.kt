@@ -7,9 +7,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +47,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.packInts
+import androidx.compose.ui.util.unpackInt1
+import androidx.compose.ui.util.unpackInt2
 import com.msd.wiz.wizsulawesiselatan.data.model.MarcomCampaign
 import com.msd.wiz.wizsulawesiselatan.data.model.MarcomContentAsset
 import com.msd.wiz.wizsulawesiselatan.data.model.PickupScheduleItem
@@ -88,70 +91,45 @@ fun MarcomScreen(viewModel: WizViewModel) {
         viewModel.fetchProgramCampaigns()
     }
 
-    LaunchedEffect(lazyListState0) {
-        var prevIndex = 0
-        var prevOffset = 0
-        snapshotFlow { Pair(lazyListState0.firstVisibleItemIndex, lazyListState0.firstVisibleItemScrollOffset) }
-            .collect { statePair ->
-                val index = statePair.first
-                val offset = statePair.second
-                if (index > prevIndex || (index == prevIndex && offset > prevOffset + 30)) {
-                    viewModel.setBottomNavVisible(false)
-                } else if (index < prevIndex || (index == prevIndex && offset < prevOffset - 30) || index == 0) {
-                    viewModel.setBottomNavVisible(true)
+    LaunchedEffect(activeTab) {
+        when (activeTab) {
+            0, 1, 2 -> {
+                val activeListState = when (activeTab) {
+                    0 -> lazyListState0
+                    1 -> lazyListState1
+                    else -> lazyListState2
                 }
-                prevIndex = index
-                prevOffset = offset
-            }
-    }
-
-    LaunchedEffect(lazyListState1) {
-        var prevIndex = 0
-        var prevOffset = 0
-        snapshotFlow { Pair(lazyListState1.firstVisibleItemIndex, lazyListState1.firstVisibleItemScrollOffset) }
-            .collect { statePair ->
-                val index = statePair.first
-                val offset = statePair.second
-                if (index > prevIndex || (index == prevIndex && offset > prevOffset + 30)) {
-                    viewModel.setBottomNavVisible(false)
-                } else if (index < prevIndex || (index == prevIndex && offset < prevOffset - 30) || index == 0) {
-                    viewModel.setBottomNavVisible(true)
+                var prevIndex = 0
+                var prevOffset = 0
+                snapshotFlow {
+                    packInts(activeListState.firstVisibleItemIndex, activeListState.firstVisibleItemScrollOffset)
+                }.collect { packed ->
+                    val index = unpackInt1(packed)
+                    val offset = unpackInt2(packed)
+                    if (index > prevIndex || (index == prevIndex && offset > prevOffset + 30)) {
+                        viewModel.setBottomNavVisible(false)
+                    } else if (index < prevIndex || (index == prevIndex && offset < prevOffset - 30) || index == 0) {
+                        viewModel.setBottomNavVisible(true)
+                    }
+                    prevIndex = index
+                    prevOffset = offset
                 }
-                prevIndex = index
-                prevOffset = offset
             }
-    }
-
-    LaunchedEffect(lazyListState2) {
-        var prevIndex = 0
-        var prevOffset = 0
-        snapshotFlow { Pair(lazyListState2.firstVisibleItemIndex, lazyListState2.firstVisibleItemScrollOffset) }
-            .collect { statePair ->
-                val index = statePair.first
-                val offset = statePair.second
-                if (index > prevIndex || (index == prevIndex && offset > prevOffset + 30)) {
-                    viewModel.setBottomNavVisible(false)
-                } else if (index < prevIndex || (index == prevIndex && offset < prevOffset - 30) || index == 0) {
-                    viewModel.setBottomNavVisible(true)
+            3 -> {
+                var prevVal = 0
+                snapshotFlow { scrollState3.value }.collect { currentVal ->
+                    if (currentVal > prevVal + 24) {
+                        viewModel.setBottomNavVisible(false)
+                    } else if (currentVal < prevVal - 24 || currentVal <= 10) {
+                        viewModel.setBottomNavVisible(true)
+                    }
+                    prevVal = currentVal
                 }
-                prevIndex = index
-                prevOffset = offset
             }
-    }
-
-    LaunchedEffect(scrollState3) {
-        var prevVal = 0
-        snapshotFlow { scrollState3.value }.collect { currentVal ->
-            if (currentVal > prevVal + 24) {
-                viewModel.setBottomNavVisible(false)
-            } else if (currentVal < prevVal - 24 || currentVal <= 10) {
-                viewModel.setBottomNavVisible(true)
-            }
-            prevVal = currentVal
         }
     }
 
-    val currencyFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
+    val currencyFormat = remember { NumberFormat.getCurrencyInstance(Locale("id", "ID")) }
 
     Column(
         modifier = Modifier
@@ -320,6 +298,31 @@ private fun ZiscoHubContent(
     var ziscoPenghimpunanViewMode by remember { mutableStateOf(0) } // 0: Kontainer ZISCO, 1: Jadwal Penjemputan
 
     val fundraisingProgress = (profile.terkumpulFundraising / profile.targetFundraising).coerceIn(0.0, 1.0).toFloat()
+    val containerCategories = remember { listOf("Semua", "Kotak Amal", "Pundi Sedekah", "Jatuh Tempo") }
+    val scheduleCategories = remember { listOf("Semua", "Jatuh Tempo", "Selesai", "Terjadwal", "Diundur") }
+    val overdueCount = remember(ziscoContainers) { ziscoContainers.count { it.isNextPickupOverdue } }
+    val overduePickups = remember(pickupSchedules) { pickupSchedules.count { it.displayStatus == "overdue" || it.isOverdue } }
+    val filteredContainers = remember(ziscoContainers, selectedContainerCategory) {
+        ziscoContainers.filter { item ->
+            when (selectedContainerCategory) {
+                "Kotak Amal" -> item.containerTypeRaw.equals("kotak_amal", ignoreCase = true)
+                "Pundi Sedekah" -> item.containerTypeRaw.equals("pundi", ignoreCase = true)
+                "Jatuh Tempo" -> item.isNextPickupOverdue
+                else -> true
+            }
+        }
+    }
+    val filteredSchedules = remember(pickupSchedules, selectedScheduleCategory) {
+        pickupSchedules.filter { item ->
+            when (selectedScheduleCategory) {
+                "Jatuh Tempo" -> item.displayStatus.equals("overdue", ignoreCase = true) || item.isOverdue
+                "Selesai" -> item.status.equals("completed", ignoreCase = true)
+                "Terjadwal" -> item.status.equals("scheduled", ignoreCase = true) && !item.isOverdue
+                "Diundur" -> item.status.equals("postponed", ignoreCase = true)
+                else -> true
+            }
+        }
+    }
 
     LazyColumn(
         state = listState,
@@ -592,7 +595,6 @@ private fun ZiscoHubContent(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
 
-                            val overdueCount = ziscoContainers.count { it.isNextPickupOverdue }
                             if (overdueCount > 0) {
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
@@ -611,11 +613,13 @@ private fun ZiscoHubContent(
 
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        LazyRow(
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            val categories = listOf("Semua", "Kotak Amal", "Pundi Sedekah", "Jatuh Tempo")
-                            items(categories) { cat ->
+                            containerCategories.forEach { cat ->
                                 FilterChip(
                                     selected = selectedContainerCategory == cat,
                                     onClick = { selectedContainerCategory = cat },
@@ -630,15 +634,6 @@ private fun ZiscoHubContent(
                     }
                 }
 
-                val filteredContainers = ziscoContainers.filter { item ->
-                    when (selectedContainerCategory) {
-                        "Kotak Amal" -> item.containerTypeRaw.equals("kotak_amal", ignoreCase = true)
-                        "Pundi Sedekah" -> item.containerTypeRaw.equals("pundi", ignoreCase = true)
-                        "Jatuh Tempo" -> item.isNextPickupOverdue
-                        else -> true
-                    }
-                }
-
                 if (filteredContainers.isEmpty()) {
                     item {
                         Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -647,7 +642,11 @@ private fun ZiscoHubContent(
                     }
                 }
 
-                items(filteredContainers, key = { it.id }) { container ->
+                items(
+                    items = filteredContainers,
+                    key = { it.id },
+                    contentType = { "zisco_container" }
+                ) { container ->
                     ZiscoContainerCard(
                         container = container,
                         currencyFormat = currencyFormat,
@@ -677,7 +676,6 @@ private fun ZiscoHubContent(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
 
-                            val overduePickups = pickupSchedules.count { it.displayStatus == "overdue" || it.isOverdue }
                             if (overduePickups > 0) {
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
@@ -711,11 +709,13 @@ private fun ZiscoHubContent(
                             )
                         }
 
-                        LazyRow(
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            val categories = listOf("Semua", "Jatuh Tempo", "Selesai", "Terjadwal", "Diundur")
-                            items(categories) { cat ->
+                            scheduleCategories.forEach { cat ->
                                 FilterChip(
                                     selected = selectedScheduleCategory == cat,
                                     onClick = { selectedScheduleCategory = cat },
@@ -730,16 +730,6 @@ private fun ZiscoHubContent(
                     }
                 }
 
-                val filteredSchedules = pickupSchedules.filter { item ->
-                    when (selectedScheduleCategory) {
-                        "Jatuh Tempo" -> item.displayStatus.equals("overdue", ignoreCase = true) || item.isOverdue
-                        "Selesai" -> item.status.equals("completed", ignoreCase = true)
-                        "Terjadwal" -> item.status.equals("scheduled", ignoreCase = true) && !item.isOverdue
-                        "Diundur" -> item.status.equals("postponed", ignoreCase = true)
-                        else -> true
-                    }
-                }
-
                 if (filteredSchedules.isEmpty()) {
                     item {
                         Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -748,7 +738,11 @@ private fun ZiscoHubContent(
                     }
                 }
 
-                items(filteredSchedules, key = { it.id }) { schedule ->
+                items(
+                    items = filteredSchedules,
+                    key = { it.id },
+                    contentType = { "pickup_schedule" }
+                ) { schedule ->
                     Box(modifier = Modifier.animateItem()) {
                         PickupScheduleCardItem(
                             schedule = schedule,
@@ -779,7 +773,11 @@ private fun ZiscoHubContent(
                 }
             }
 
-            items(edukasiList, key = { it.id }) { edu ->
+            items(
+                items = edukasiList,
+                key = { it.id },
+                contentType = { "zisco_edukasi" }
+            ) { edu ->
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -845,7 +843,11 @@ private fun ZiscoHubContent(
                 }
             }
 
-            items(donaturBinaan, key = { it.id }) { donatur ->
+            items(
+                items = donaturBinaan,
+                key = { it.id },
+                contentType = { "zisco_donatur_binaan" }
+            ) { donatur ->
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -1420,7 +1422,11 @@ private fun CampaignListContent(
             }
         }
 
-        items(campaigns, key = { it.id }) { cmp ->
+        items(
+            items = campaigns,
+            key = { it.id },
+            contentType = { "campaign" }
+        ) { cmp ->
             Surface(
                 modifier = Modifier.fillMaxWidth().animateItem(),
                 shape = RoundedCornerShape(16.dp),
@@ -1517,7 +1523,11 @@ private fun AssetListContent(
             }
         }
 
-        items(assets, key = { it.id }) { asset ->
+        items(
+            items = assets,
+            key = { it.id },
+            contentType = { "asset" }
+        ) { asset ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),

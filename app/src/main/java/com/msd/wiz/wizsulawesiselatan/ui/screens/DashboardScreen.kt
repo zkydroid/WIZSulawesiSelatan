@@ -11,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import com.msd.wiz.wizsulawesiselatan.ui.components.LocalBottomNavHeight
 import com.msd.wiz.wizsulawesiselatan.ui.components.WizBottomNav
@@ -29,7 +28,6 @@ fun DashboardScreen(viewModel: WizViewModel) {
     val isThemeOpen by viewModel.isThemeDialogOpen.collectAsState()
     val themeMode by viewModel.themeMode.collectAsState()
     val amilProfile by viewModel.amilProfile.collectAsState()
-    val isBottomNavVisible by viewModel.isBottomNavVisible.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -68,28 +66,10 @@ fun DashboardScreen(viewModel: WizViewModel) {
             )
         },
         bottomBar = {
-            AnimatedVisibility(
-                visible = isBottomNavVisible,
-                enter = slideInVertically(
-                    initialOffsetY = { it },
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioLowBouncy,
-                        stiffness = Spring.StiffnessLow
-                    )
-                ) + fadeIn(animationSpec = tween(300)),
-                exit = slideOutVertically(
-                    targetOffsetY = { it },
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessMediumLow
-                    )
-                ) + fadeOut(animationSpec = tween(250))
-            ) {
-                WizBottomNav(
-                    selectedTab = selectedTab,
-                    onTabSelected = { viewModel.selectTab(it) }
-                )
-            }
+            DashboardBottomBar(
+                viewModel = viewModel,
+                selectedTab = selectedTab
+            )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
@@ -182,6 +162,37 @@ fun DashboardScreen(viewModel: WizViewModel) {
             onSelectMode = { mode ->
                 viewModel.setThemeMode(mode)
             }
+        )
+    }
+}
+
+@Composable
+private fun DashboardBottomBar(
+    viewModel: WizViewModel,
+    selectedTab: MainTab
+) {
+    val isBottomNavVisible by viewModel.isBottomNavVisible.collectAsState()
+
+    AnimatedVisibility(
+        visible = isBottomNavVisible,
+        enter = slideInVertically(
+            initialOffsetY = { it },
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessLow
+            )
+        ) + fadeIn(animationSpec = tween(300)),
+        exit = slideOutVertically(
+            targetOffsetY = { it },
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        ) + fadeOut(animationSpec = tween(250))
+    ) {
+        WizBottomNav(
+            selectedTab = selectedTab,
+            onTabSelected = { viewModel.selectTab(it) }
         )
     }
 }
